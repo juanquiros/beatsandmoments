@@ -1,0 +1,175 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Beats and Moments | DJ & Sonido para eventos{% endblock %}
+
+{% block body %}
+<header class="hero">
+    <div class="overlay"></div>
+    <div class="hero-content container">
+        <p class="eyebrow">Producción musical y sonido profesional</p>
+        <h1>Beats and Moments</h1>
+        <p class="lead">Creamos la atmósfera sonora perfecta para que tu evento brille. DJ sets a medida, audio premium e iluminación que acompaña cada momento.</p>
+        <div class="hero-actions">
+            <a class="btn primary" href="#contacto">Reservar fecha</a>
+            <a class="btn ghost" href="https://www.instagram.com/beatsandmoments.ar/" target="_blank" rel="noopener noreferrer">Ver Instagram</a>
+        </div>
+        <div class="stats">
+            <div><strong>200+</strong><span>Eventos producidos</span></div>
+            <div><strong>24/7</strong><span>Soporte y coordinación</span></div>
+            <div><strong>BA</strong><span>Cobertura total</span></div>
+        </div>
+    </div>
+</header>
+
+<nav class="floating-nav container">
+    <a href="#servicios">Servicios</a>
+    <a href="#momentos">Momentos</a>
+    <a href="#eventos">Eventos</a>
+    <a href="#testimonios">Testimonios</a>
+    <a class="accent" href="#contacto">Contacto</a>
+</nav>
+
+<main>
+    <section id="servicios" class="section">
+        <div class="section-header container">
+            <p class="eyebrow">Qué hacemos</p>
+            <h2>Sonido, música e iluminación que elevan tu celebración</h2>
+            <p>Combinamos tecnología de audio, selección musical y operación en vivo para que cada instancia de tu evento suene impecable.</p>
+        </div>
+        <div class="grid services container">
+            {% for service in services %}
+                <article class="card">
+                    <div class="icon">{{ service.icon }}</div>
+                    <h3>{{ service.title }}</h3>
+                    <p>{{ service.description }}</p>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section id="momentos" class="section muted">
+        <div class="container split">
+            <div class="copy">
+                <p class="eyebrow">Experiencias</p>
+                <h2>Momentos que se viven y se recuerdan</h2>
+                <p>Desde la recepción hasta el último track, nos aseguramos de que el sonido acompañe cada instante. Coordinamos con otros proveedores, probamos cada equipo y mantenemos un flujo musical dinámico.</p>
+                <ul class="checks">
+                    {% for highlight in highlights %}
+                        <li><span>✔</span>{{ highlight.text }}</li>
+                    {% endfor %}
+                </ul>
+                <div class="cta-inline">
+                    <span>¿Querés escuchar propuestas?</span>
+                    <a class="link" href="#contacto">Hablemos de tu evento</a>
+                </div>
+            </div>
+            <div class="panel">
+                <div class="panel-header">Line-up para tu día</div>
+                <div class="timeline">
+                    <div class="step">
+                        <div class="bullet">1</div>
+                        <div>
+                            <h4>Curaduría musical</h4>
+                            <p>Playlist y moodboard pensados para tu público y los distintos momentos.</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="bullet">2</div>
+                        <div>
+                            <h4>Montaje y pruebas</h4>
+                            <p>Armado temprano, chequeo de niveles y coordinación con proveedores.</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="bullet">3</div>
+                        <div>
+                            <h4>Operación en vivo</h4>
+                            <p>DJ y técnicos en sitio para que nada falle y la pista no pare.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="eventos" class="section">
+        <div class="section-header container">
+            <p class="eyebrow">Cobertura</p>
+            <h2>Nos sumamos a cualquier formato de evento</h2>
+            <p>Diseñamos el set-up ideal según la capacidad del espacio y la energía que busques transmitir.</p>
+        </div>
+        <div class="grid events container">
+            {% for event in events %}
+                <article class="card">
+                    <h3>{{ event.name }}</h3>
+                    <p>{{ event.detail }}</p>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section id="testimonios" class="section muted">
+        <div class="section-header container">
+            <p class="eyebrow">Confianza</p>
+            <h2>Lo que dicen quienes ya celebraron con nosotros</h2>
+        </div>
+        <div class="grid testimonials container">
+            {% for testimonial in testimonials %}
+                <article class="card">
+                    <p class="quote">“{{ testimonial.quote }}”</p>
+                    <p class="author">{{ testimonial.name }}</p>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section id="contacto" class="section contact">
+        <div class="container split">
+            <div class="copy">
+                <p class="eyebrow">Agenda</p>
+                <h2>Contanos sobre tu próximo evento</h2>
+                <p>En menos de 24 horas coordinamos una llamada para entender lo que necesitás y compartirte una propuesta completa de sonido, DJ e iluminación.</p>
+                <div class="badge">Buenos Aires y alrededores</div>
+            </div>
+            <div class="panel form-panel">
+                <h3>Formulario de contacto</h3>
+                {% if success %}
+                    <div class="alert success">¡Gracias por escribirnos! Te responderemos muy pronto.</div>
+                {% elseif errors %}
+                    <div class="alert error">
+                        <ul>
+                            {% for error in errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+                <form method="post" class="contact-form">
+                    <div class="field">
+                        <label for="name">Nombre y apellido</label>
+                        <input type="text" id="name" name="name" value="{{ formData.name }}" placeholder="Tu nombre" required>
+                    </div>
+                    <div class="field">
+                        <label for="email">Correo electrónico</label>
+                        <input type="email" id="email" name="email" value="{{ formData.email }}" placeholder="tu@email.com" required>
+                    </div>
+                    <div class="field">
+                        <label for="eventDate">Fecha del evento</label>
+                        <input type="text" id="eventDate" name="eventDate" value="{{ formData.eventDate }}" placeholder="DD/MM/AAAA (opcional)">
+                    </div>
+                    <div class="field">
+                        <label for="message">¿Qué necesitás?</label>
+                        <textarea id="message" name="message" rows="4" placeholder="Contanos el estilo, cantidad de invitados, lugar..." required>{{ formData.message }}</textarea>
+                    </div>
+                    <button class="btn primary" type="submit">Enviar mensaje</button>
+                    <p class="form-footnote">También podés escribirnos directo a Instagram o WhatsApp.</p>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+
+<a class="whatsapp" href="https://wa.me/5491112345678" target="_blank" rel="noopener noreferrer" aria-label="Abrir chat de WhatsApp">
+    <span>WhatsApp</span>
+</a>
+{% endblock %}

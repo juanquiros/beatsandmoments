@@ -1,10 +1,24 @@
 import './stimulus_bootstrap.js';
-/*
- * Welcome to your app's main JavaScript file!
- *
- * This file will be included onto the page via the importmap() Twig function,
- * which should already be in your base.html.twig.
- */
 import './styles/app.css';
 
-console.log('This log comes from assets/app.js - welcome to AssetMapper! 🎉');
+// Smooth highlight for floating navigation on scroll
+document.addEventListener('DOMContentLoaded', () => {
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.floating-nav a[href^="#"]');
+
+    const setActiveLink = () => {
+        const scrollPos = window.scrollY + 120;
+        sections.forEach((section) => {
+            if (scrollPos >= section.offsetTop && scrollPos < section.offsetTop + section.offsetHeight) {
+                navLinks.forEach((link) => {
+                    link.classList.toggle('active', link.getAttribute('href') === `#${section.id}`);
+                });
+            }
+        });
+    };
+
+    if (sections.length && navLinks.length) {
+        document.addEventListener('scroll', setActiveLink, { passive: true });
+        window.addEventListener('load', setActiveLink);
+    }
+});
