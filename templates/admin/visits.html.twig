@@ -1,0 +1,79 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Visitas del sitio | Beats and Moments{% endblock %}
+
+{% block body %}
+    <div class="page-shell admin-shell">
+        <header class="admin-header">
+            <div>
+                <p class="eyebrow">Analítica</p>
+                <h1>Detalle de visitas</h1>
+                <p class="muted">Origen de los accesos, con totales mensuales y anuales.</p>
+            </div>
+            <div class="admin-actions">
+                <a class="btn ghost" href="{{ path('app_admin_dashboard') }}">Volver al panel</a>
+                <form method="post" action="{{ path('app_logout') }}">
+                    <button class="btn secondary" type="submit">Cerrar sesión</button>
+                </form>
+            </div>
+        </header>
+
+        <section class="panel-card">
+            <div class="panel-card__content">
+                <h3>Visitas del mes</h3>
+                <p class="muted">Total de {{ monthTotal }} accesos.</p>
+            </div>
+            <div class="table-wrapper">
+                <table class="simple-table">
+                    <thead>
+                        <tr>
+                            <th>Origen</th>
+                            <th style="width: 180px; text-align: right;">Visitas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in monthGroups %}
+                            <tr>
+                                <td>{{ item.source|default('direct') }}</td>
+                                <td class="text-right">{{ item.total }}</td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="2" class="muted">Aún no registramos visitas este mes.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel-card">
+            <div class="panel-card__content">
+                <h3>Visitas del año</h3>
+                <p class="muted">Acumulado de {{ yearTotal }} accesos.</p>
+            </div>
+            <div class="table-wrapper">
+                <table class="simple-table">
+                    <thead>
+                        <tr>
+                            <th>Origen</th>
+                            <th style="width: 180px; text-align: right;">Visitas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in yearGroups %}
+                            <tr>
+                                <td>{{ item.source|default('direct') }}</td>
+                                <td class="text-right">{{ item.total }}</td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="2" class="muted">Aún no registramos visitas en el año.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+{% endblock %}

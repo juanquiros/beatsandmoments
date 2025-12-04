@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Panel administrador | Beats and Moments{% endblock %}
+
+{% block body %}
+    <div class="page-shell admin-shell">
+        <header class="admin-header">
+            <div>
+                <p class="eyebrow">Panel</p>
+                <h1>Beats and Moments</h1>
+                <p class="muted">Resumen rápido de actividad del sitio.</p>
+            </div>
+            <div class="admin-actions">
+                <a class="btn ghost" href="{{ path('app_admin_visits') }}">Ver detalle de visitas</a>
+                <form method="post" action="{{ path('app_logout') }}">
+                    <button class="btn secondary" type="submit">Cerrar sesión</button>
+                </form>
+            </div>
+        </header>
+
+        <section class="dashboard-grid">
+            <div class="stat-card">
+                <p class="label">Visitas totales</p>
+                <h2>{{ totalVisits }}</h2>
+                <p class="muted">Conteo histórico del sitio.</p>
+            </div>
+            <div class="stat-card">
+                <p class="label">Visitas este mes</p>
+                <h2>{{ monthVisits }}</h2>
+                <p class="muted">Actualizado con los accesos registrados.</p>
+            </div>
+            <div class="stat-card">
+                <p class="label">Visitas este año</p>
+                <h2>{{ yearVisits }}</h2>
+                <p class="muted">Acumulado anual.</p>
+            </div>
+        </section>
+
+        <section class="panel-card">
+            <div class="panel-card__content">
+                <h3>Seguimiento de tráfico</h3>
+                <p class="muted">Revisá las fuentes de tráfico y los periodos claves.</p>
+            </div>
+            <div class="panel-card__actions">
+                <a class="btn primary" href="{{ path('app_admin_visits') }}">Abrir detalle</a>
+            </div>
+        </section>
+    </div>
+{% endblock %}

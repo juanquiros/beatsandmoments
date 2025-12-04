@@ -2,6 +2,9 @@
 
 namespace App\Controller;
 
+use App\Entity\Visit;
+use DateTimeImmutable;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -10,8 +13,15 @@ use Symfony\Component\Routing\Annotation\Route;
 class LandingController extends AbstractController
 {
     #[Route('/', name: 'app_landing', methods: ['GET', 'POST'])]
-    public function __invoke(Request $request): Response
+    public function __invoke(Request $request, EntityManagerInterface $entityManager): Response
     {
+        $visit = new Visit();
+        $visit->setSource($this->resolveSource($request));
+        $visit->setVisitedAt(new DateTimeImmutable());
+
+        $entityManager->persist($visit);
+        $entityManager->flush();
+
         $formData = [
             'name' => '',
             'email' => '',
@@ -127,5 +137,26 @@ class LandingController extends AbstractController
             'errors' => $errors,
             'success' => $success,
         ]);
+    }
+
+    private function resolveSource(Request $request): string
+    {
+        $source = $request->query->get('utm_source')
+            ?? $request->query->get('source')
+            ?? '';
+
+        if ($source !== '') {
+            return mb_strtolower($source);
+        }
+
+        $referer = $request->headers->get('referer');
+        if ($referer) {
+            $host = parse_url($referer, PHP_URL_HOST);
+            if (is_string($host) && $host !== '') {
+                return mb_strtolower($host);
+            }
+        }
+
+        return 'direct';
     }
 }

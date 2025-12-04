@@ -1,0 +1,120 @@
+<?php
+
+namespace App\Controller;
+
+use App\Entity\User;
+use App\Repository\UserRepository;
+use DateInterval;
+use DateTimeImmutable;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
+
+class AuthController extends AbstractController
+{
+    #[Route('/admin/login', name: 'app_login', methods: ['GET', 'POST'])]
+    public function login(AuthenticationUtils $authenticationUtils): Response
+    {
+        if ($this->getUser()) {
+            return $this->redirectToRoute('app_admin_dashboard');
+        }
+
+        return $this->render('security/login.html.twig', [
+            'last_username' => $authenticationUtils->getLastUsername(),
+            'error' => $authenticationUtils->getLastAuthenticationError(),
+        ]);
+    }
+
+    #[Route('/admin/logout', name: 'app_logout')]
+    public function logout(): never
+    {
+        throw new \LogicException('Logout is handled by Symfony security.');
+    }
+
+    #[Route('/admin/forgot-password', name: 'app_forgot_password', methods: ['GET', 'POST'])]
+    public function forgotPassword(Request $request, UserRepository $userRepository, EntityManagerInterface $entityManager): Response
+    {
+        $sent = false;
+        $providedEmail = '';
+
+        if ($request->isMethod('POST')) {
+            $providedEmail = trim((string) $request->request->get('email'));
+            if ($providedEmail !== '') {
+                $user = $userRepository->findOneBy(['email' => strtolower($providedEmail)]);
+                if ($user instanceof User) {
+                    $token = bin2hex(random_bytes(32));
+                    $user->setResetToken($token);
+                    $user->setResetRequestedAt(new DateTimeImmutable());
+                    $entityManager->flush();
+
+                    $this->addFlash('success', 'Generamos un enlace para restablecer tu contraseña. Usá el token provisto para continuar.');
+                    $this->addFlash('token', $token);
+                }
+            }
+
+            $sent = true;
+        }
+
+        return $this->render('security/forgot_password.html.twig', [
+            'sent' => $sent,
+            'email' => $providedEmail,
+        ]);
+    }
+
+    #[Route('/admin/reset-password/{token}', name: 'app_reset_password', methods: ['GET', 'POST'])]
+    public function resetPassword(
+        string $token,
+        Request $request,
+        UserRepository $userRepository,
+        EntityManagerInterface $entityManager,
+        UserPasswordHasherInterface $passwordHasher
+    ): Response {
+        /** @var User|null $user */
+        $user = $userRepository->findOneBy(['resetToken' => $token]);
+        if (! $user instanceof User) {
+            $this->addFlash('error', 'El enlace de recuperación no es válido.');
+
+            return $this->redirectToRoute('app_forgot_password');
+        }
+
+        $expiresAt = $user->getResetRequestedAt()?->add(new DateInterval('P1D'));
+        if ($expiresAt && $expiresAt < new DateTimeImmutable()) {
+            $this->addFlash('error', 'El enlace de recuperación expiró, solicitá uno nuevo.');
+
+            return $this->redirectToRoute('app_forgot_password');
+        }
+
+        $passwordError = null;
+        if ($request->isMethod('POST')) {
+            $password = (string) $request->request->get('password');
+            $confirm = (string) $request->request->get('confirm');
+
+            if (strlen($password) < 8) {
+                $passwordError = 'La contraseña debe tener al menos 8 caracteres.';
+            } elseif ($password !== $confirm) {
+                $passwordError = 'Las contraseñas no coinciden.';
+            }
+
+            if ($passwordError === null) {
+                $hashedPassword = $passwordHasher->hashPassword($user, $password);
+                $user->setPassword($hashedPassword);
+                $user->setResetToken(null);
+                $user->setResetRequestedAt(null);
+                $entityManager->flush();
+
+                $this->addFlash('success', 'Tu contraseña se actualizó correctamente.');
+
+                return $this->redirectToRoute('app_login');
+            }
+        }
+
+        return $this->render('security/reset_password.html.twig', [
+            'token' => $token,
+            'passwordError' => $passwordError,
+        ]);
+    }
+}

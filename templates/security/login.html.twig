@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Acceso administrador | Beats and Moments{% endblock %}
+
+{% block body %}
+    <div class="page-shell auth-shell">
+        <div class="auth-card">
+            <h1>Panel administrador</h1>
+            <p class="muted">Iniciá sesión con tu correo y contraseña.</p>
+
+            {% for label, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="flash flash-{{ label }}">{{ message }}</div>
+                {% endfor %}
+            {% endfor %}
+
+            {% if error %}
+                <div class="flash flash-error">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+            {% endif %}
+
+            <form method="post" class="auth-form">
+                <div class="form-group">
+                    <label for="email">Correo electrónico</label>
+                    <input type="email" id="email" name="email" value="{{ last_username }}" required autocomplete="email" placeholder="admin@beatsandmoments.ar">
+                </div>
+                <div class="form-group">
+                    <label for="password">Contraseña</label>
+                    <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="••••••••">
+                </div>
+                <div class="form-footer">
+                    <label class="remember">
+                        <input type="checkbox" name="_remember_me" checked>
+                        <span>Recordarme por 7 días</span>
+                    </label>
+                    <a class="link" href="{{ path('app_forgot_password') }}">¿Olvidaste tu contraseña?</a>
+                </div>
+
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                <button class="btn primary full" type="submit">Ingresar</button>
+            </form>
+        </div>
+    </div>
+{% endblock %}
