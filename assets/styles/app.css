@@ -591,6 +591,58 @@ textarea {
     padding: 72px 24px 96px;
 }
 
+.confirmation-shell {
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 120px 24px;
+}
+
+.confirmation-card {
+    max-width: 760px;
+    width: min(760px, 100%);
+    text-align: center;
+    display: grid;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: var(--shadow);
+    border-radius: 20px;
+    padding: 32px 28px;
+    backdrop-filter: blur(8px);
+}
+
+.confirmation-card .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.confirmation-card .lead {
+    margin: 0 auto;
+    color: #c6d2e8;
+}
+
+.status-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 10px;
+    font-weight: 800;
+    font-size: 26px;
+    color: #0a0e19;
+}
+
+.status-icon.success {
+    background: linear-gradient(135deg, #6abdeb, #8ef6c0);
+    box-shadow: 0 10px 30px rgba(110, 189, 235, 0.3);
+}
+
 .auth-shell {
     display: flex;
     align-items: center;
@@ -715,6 +767,11 @@ textarea {
 
 .auth-links {
     margin-top: 16px;
+}
+
+.auth-links.spaced {
+    display: grid;
+    gap: 12px;
 }
 
 .link {

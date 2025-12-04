@@ -56,9 +56,6 @@ class AuthController extends AbstractController
         SettingsProvider $settingsProvider,
     ): Response
     {
-        $sent = false;
-        $providedEmail = '';
-
         if ($request->isMethod('POST')) {
             $providedEmail = trim((string) $request->request->get('email'));
             if ($providedEmail !== '') {
@@ -87,17 +84,37 @@ class AuthController extends AbstractController
 
                     $mailerGateway->send($email);
 
-                    $this->addFlash('success', 'Generamos un enlace para restablecer tu contraseña y lo enviamos por email. Usá el token provisto para continuar.');
                     $this->addFlash('token', $token);
                 }
             }
 
-            $sent = true;
+            $this->addFlash('reset_email', $providedEmail);
+            $this->addFlash('reset_requested', '1');
+
+            return $this->redirectToRoute('app_forgot_password_confirmation');
         }
 
         return $this->render('security/forgot_password.html.twig', [
-            'sent' => $sent,
-            'email' => $providedEmail,
+            'settings' => $settingsProvider->getSettings(),
+        ]);
+    }
+
+    #[Route('/admin/forgot-password/confirm', name: 'app_forgot_password_confirmation', methods: ['GET'])]
+    public function forgotPasswordConfirmation(Request $request, SettingsProvider $settingsProvider): Response
+    {
+        $session = $request->getSession();
+
+        $requested = $session?->getFlashBag()->get('reset_requested') ?? [];
+        $emailFlash = $session?->getFlashBag()->get('reset_email') ?? [];
+        $tokenFlash = $session?->getFlashBag()->get('token') ?? [];
+
+        if ($requested === []) {
+            return $this->redirectToRoute('app_forgot_password');
+        }
+
+        return $this->render('security/forgot_password_confirmation.html.twig', [
+            'email' => $emailFlash[0] ?? '',
+            'token' => $tokenFlash[0] ?? null,
             'settings' => $settingsProvider->getSettings(),
         ]);
     }

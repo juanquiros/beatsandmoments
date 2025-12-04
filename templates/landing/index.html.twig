@@ -176,9 +176,7 @@
             </div>
             <div class="panel form-panel">
                 <h3>Formulario de contacto</h3>
-                {% if success %}
-                    <div class="alert success">¡Gracias por escribirnos! Te responderemos muy pronto.</div>
-                {% elseif errors %}
+                {% if errors %}
                     <div class="alert error">
                         <ul>
                             {% for error in errors %}

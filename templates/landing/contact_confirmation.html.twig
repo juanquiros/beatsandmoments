@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mensaje enviado | Beats and Moments{% endblock %}
+
+{% set whatsappUrl = settings.whatsappNumber ? 'https://wa.me/' ~ settings.whatsappNumber ~ (settings.whatsappMessage ? '?text=' ~ settings.whatsappMessage|url_encode : '') : 'https://wa.me/' %}
+
+{% block body %}
+    <main class="page-shell confirmation-shell">
+        <section class="confirmation-card">
+            <div class="status-icon success" aria-hidden="true">✓</div>
+            <p class="eyebrow">Contacto enviado</p>
+            <h1>¡Gracias por escribirnos!</h1>
+            <p class="lead">Tu mensaje ya está en nuestras manos. En menos de 24 horas te respondemos para coordinar los detalles de tu evento.</p>
+            <div class="actions">
+                <a class="btn primary" href="{{ path('app_landing') }}#contacto">Volver al sitio</a>
+                <a class="btn ghost" href="{{ whatsappUrl }}" target="_blank" rel="noopener">Abrir WhatsApp</a>
+            </div>
+        </section>
+    </main>
+{% endblock %}

@@ -37,7 +37,6 @@ class LandingController extends AbstractController
             'message' => '',
         ];
         $errors = [];
-        $success = false;
 
         if ($request->isMethod('POST')) {
             $formData['name'] = trim((string) $request->request->get('name'));
@@ -95,13 +94,10 @@ class LandingController extends AbstractController
                     }
                 }
 
-                $success = true;
-                $formData = [
-                    'name' => '',
-                    'email' => '',
-                    'eventDate' => '',
-                    'message' => '',
-                ];
+
+                $this->addFlash('contact_submitted', '1');
+
+                return $this->redirectToRoute('app_contact_confirmation');
             }
         }
 
@@ -135,10 +131,17 @@ class LandingController extends AbstractController
             'testimonials' => $testimonials,
             'formData' => $formData,
             'errors' => $errors,
-            'success' => $success,
             'settings' => $settings,
             'dynamicSections' => $dynamicSections,
             'heroVideoEmbed' => $this->buildYoutubeEmbed($settings->getHeroVideoUrl()),
+        ]);
+    }
+
+    #[Route('/contacto/confirmacion', name: 'app_contact_confirmation', methods: ['GET'])]
+    public function contactConfirmation(SettingsProvider $settingsProvider): Response
+    {
+        return $this->render('landing/contact_confirmation.html.twig', [
+            'settings' => $settingsProvider->getSettings(),
         ]);
     }
 
