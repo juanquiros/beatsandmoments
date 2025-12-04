@@ -3,9 +3,11 @@
 namespace App\Service;
 
 use App\Entity\EventHighlight;
+use App\Entity\DynamicSection;
 use App\Entity\ServiceItem;
 use App\Entity\Testimonial;
 use App\Repository\EventHighlightRepository;
+use App\Repository\DynamicSectionRepository;
 use App\Repository\ServiceItemRepository;
 use App\Repository\TestimonialRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -16,6 +18,7 @@ class ContentProvider
         private readonly ServiceItemRepository $serviceRepository,
         private readonly TestimonialRepository $testimonialRepository,
         private readonly EventHighlightRepository $eventRepository,
+        private readonly DynamicSectionRepository $dynamicSectionRepository,
         private readonly EntityManagerInterface $entityManager,
     ) {
     }
@@ -60,6 +63,14 @@ class ContentProvider
         }
 
         return $events;
+    }
+
+    /**
+     * @return DynamicSection[]
+     */
+    public function getDynamicSections(): array
+    {
+        return $this->dynamicSectionRepository->findBy([], ['position' => 'ASC', 'id' => 'ASC']);
     }
 
     private function seedServices(): array
@@ -150,5 +161,10 @@ class ContentProvider
     public function nextEventPosition(): int
     {
         return $this->eventRepository->findMaxPosition() + 1;
+    }
+
+    public function nextDynamicSectionPosition(): int
+    {
+        return $this->dynamicSectionRepository->findMaxPosition() + 1;
     }
 }

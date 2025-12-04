@@ -74,6 +74,78 @@
             <div class="panel-card__content">
                 <div class="panel-header">
                     <div>
+                        <p class="eyebrow">Secciones dinámicas</p>
+                        <h3>Bloques personalizados</h3>
+                    </div>
+                    <div class="muted">Aparecen debajo de "Qué hacemos" en la página principal.</div>
+                </div>
+                <div class="pill-list stack">
+                    {% for section in dynamicSections %}
+                        <form method="post" enctype="multipart/form-data" class="pill pill--block">
+                            <input type="hidden" name="section_id" value="{{ section.id }}">
+                            <div class="pill__body grid">
+                                <div class="field">
+                                    <label for="section_title_{{ section.id }}">Título</label>
+                                    <input type="text" id="section_title_{{ section.id }}" name="section_title" value="{{ section.title }}" required>
+                                </div>
+                                <div class="field">
+                                    <label for="section_description_{{ section.id }}">Descripción</label>
+                                    <textarea id="section_description_{{ section.id }}" name="section_description" rows="2" required>{{ section.description }}</textarea>
+                                </div>
+                                <div class="field compact">
+                                    <label for="section_position_{{ section.id }}">Posición</label>
+                                    <input type="number" id="section_position_{{ section.id }}" name="section_position" min="1" value="{{ section.position }}">
+                                </div>
+                                <div class="field">
+                                    <label for="section_image_{{ section.id }}">Imagen</label>
+                                    {% if section.imagePath %}
+                                        <div class="preview small">
+                                            <img src="{{ asset(section.imagePath) }}" alt="Imagen de {{ section.title }}">
+                                        </div>
+                                    {% endif %}
+                                    <input type="file" id="section_image_{{ section.id }}" name="section_image" accept="image/*">
+                                    <p class="muted">Subí una nueva imagen para reemplazar la actual (opcional).</p>
+                                </div>
+                            </div>
+                            <div class="pill__actions">
+                                <button class="btn primary" type="submit" name="action" value="update_dynamic_section">Guardar cambios</button>
+                                <button class="btn danger" type="submit" name="action" value="delete_dynamic_section" formnovalidate onclick="return confirm('¿Eliminar esta sección?');">Eliminar</button>
+                            </div>
+                        </form>
+                    {% else %}
+                        <p class="muted">Aún no hay secciones personalizadas.</p>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="panel-divider"></div>
+            <form method="post" enctype="multipart/form-data" class="form-grid">
+                <input type="hidden" name="action" value="add_dynamic_section">
+                <div class="field">
+                    <label for="section_title_new">Título</label>
+                    <input id="section_title_new" name="section_title" type="text" placeholder="Experiencias inmersivas" required>
+                </div>
+                <div class="field">
+                    <label for="section_description_new">Descripción</label>
+                    <textarea id="section_description_new" name="section_description" rows="2" placeholder="Detalle de la sección" required></textarea>
+                </div>
+                <div class="field">
+                    <label for="section_position_new">Posición (opcional)</label>
+                    <input id="section_position_new" name="section_position" type="number" min="1" placeholder="{{ dynamicSections|length + 1 }}">
+                </div>
+                <div class="field">
+                    <label for="section_image_new">Imagen</label>
+                    <input id="section_image_new" name="section_image" type="file" accept="image/*" required>
+                </div>
+                <div class="panel-card__actions">
+                    <button class="btn primary" type="submit">Agregar sección</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="panel-card form-panel">
+            <div class="panel-card__content">
+                <div class="panel-header">
+                    <div>
                         <p class="eyebrow">Testimonios</p>
                         <h3>Voces de clientes</h3>
                     </div>

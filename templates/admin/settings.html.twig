@@ -66,6 +66,11 @@
                     <p class="muted">Se aplica sobre el encabezado principal.</p>
                 </div>
                 <div class="field">
+                    <label for="hero_video_url">Video de fondo (YouTube)</label>
+                    <input type="url" id="hero_video_url" name="hero_video_url" value="{{ settings.heroVideoUrl }}" placeholder="https://www.youtube.com/watch?v=...">
+                    <p class="muted">Opcional. Si se indica, el hero usará el video en autoplay y sin interacción; se recomienda una URL de YouTube.</p>
+                </div>
+                <div class="field">
                     <label for="logo">Logo (genera el favicon)</label>
                     {% if settings.logoPath %}
                         <div class="preview">

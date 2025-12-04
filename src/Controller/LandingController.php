@@ -126,6 +126,8 @@ class LandingController extends AbstractController
 
         $testimonials = $contentProvider->getTestimonials();
 
+        $dynamicSections = $contentProvider->getDynamicSections();
+
         return $this->render('landing/index.html.twig', [
             'services' => $services,
             'highlights' => $highlights,
@@ -135,7 +137,48 @@ class LandingController extends AbstractController
             'errors' => $errors,
             'success' => $success,
             'settings' => $settings,
+            'dynamicSections' => $dynamicSections,
+            'heroVideoEmbed' => $this->buildYoutubeEmbed($settings->getHeroVideoUrl()),
         ]);
+    }
+
+    private function buildYoutubeEmbed(?string $rawUrl): ?string
+    {
+        if ($rawUrl === null || trim($rawUrl) === '') {
+            return null;
+        }
+
+        $patterns = [
+            '~youtu\.be/([\w-]{11})~i',
+            '~youtube\.com/(?:watch\?v=|embed/|shorts/|v/)([\w-]{11})~i',
+        ];
+
+        $videoId = null;
+        foreach ($patterns as $pattern) {
+            if (preg_match($pattern, $rawUrl, $matches) === 1 && isset($matches[1])) {
+                $videoId = $matches[1];
+                break;
+            }
+        }
+
+        if ($videoId === null) {
+            return null;
+        }
+
+        $base = sprintf('https://www.youtube.com/embed/%s', $videoId);
+        $params = http_build_query([
+            'autoplay' => 1,
+            'mute' => 1,
+            'loop' => 1,
+            'playlist' => $videoId,
+            'controls' => 0,
+            'showinfo' => 0,
+            'rel' => 0,
+            'modestbranding' => 1,
+            'playsinline' => 1,
+        ]);
+
+        return $base . '?' . $params;
     }
 
     private function resolveSource(Request $request): string

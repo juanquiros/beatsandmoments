@@ -10,6 +10,7 @@ use App\Service\MailerGateway;
 use App\Repository\ContactMessageRepository;
 use App\Repository\VisitRepository;
 use App\Entity\EventHighlight;
+use App\Entity\DynamicSection;
 use App\Entity\ServiceItem;
 use App\Entity\Testimonial;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -72,12 +73,14 @@ class AdminController extends AbstractController
             $contactEmail = trim((string) $request->request->get('contact_email'));
             $whatsappNumber = trim((string) $request->request->get('whatsapp_number'));
             $whatsappMessage = trim((string) $request->request->get('whatsapp_message'));
+            $heroVideoUrl = trim((string) $request->request->get('hero_video_url'));
             $settings
                 ->setTitle($title !== '' ? $title : null)
                 ->setMetaDescription($metaDescription !== '' ? $metaDescription : null)
                 ->setContactEmail($contactEmail !== '' ? $contactEmail : null)
                 ->setWhatsappNumber($whatsappNumber !== '' ? $whatsappNumber : null)
-                ->setWhatsappMessage($whatsappMessage !== '' ? $whatsappMessage : null);
+                ->setWhatsappMessage($whatsappMessage !== '' ? $whatsappMessage : null)
+                ->setHeroVideoUrl($heroVideoUrl !== '' ? $heroVideoUrl : null);
 
             /** @var UploadedFile|null $logo */
             $logo = $request->files->get('logo');
@@ -367,10 +370,15 @@ class AdminController extends AbstractController
         ContentProvider $contentProvider,
         EntityManagerInterface $entityManager,
         SettingsProvider $settingsProvider,
+        #[Autowire('%kernel.project_dir%')] string $projectDir,
     ): Response {
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
         $message = null;
+
+        $filesystem = new Filesystem();
+        $uploadsDir = $projectDir . '/public/uploads';
+        $filesystem->mkdir($uploadsDir);
 
         if ($request->isMethod('POST')) {
             $action = (string) $request->request->get('action');
@@ -456,12 +464,74 @@ class AdminController extends AbstractController
                     $message = 'Evento eliminado.';
                 }
             }
+
+            if ($action === 'add_dynamic_section') {
+                $title = trim((string) $request->request->get('section_title'));
+                $description = trim((string) $request->request->get('section_description'));
+                $position = $request->request->getInt('section_position', $contentProvider->nextDynamicSectionPosition());
+                /** @var UploadedFile|null $image */
+                $image = $request->files->get('section_image');
+
+                if ($title !== '' && $description !== '' && $image instanceof UploadedFile && $image->isValid()) {
+                    $extension = $image->guessExtension() ?? $image->getClientOriginalExtension() ?? 'png';
+                    $imageName = 'section-' . uniqid('', true) . '.' . $extension;
+                    $image->move($uploadsDir, $imageName);
+
+                    $section = (new DynamicSection())
+                        ->setTitle($title)
+                        ->setDescription($description)
+                        ->setPosition($position > 0 ? $position : $contentProvider->nextDynamicSectionPosition())
+                        ->setImagePath('/uploads/' . $imageName);
+
+                    $entityManager->persist($section);
+                    $entityManager->flush();
+                    $message = 'Sección agregada correctamente.';
+                }
+            }
+
+            if ($action === 'update_dynamic_section') {
+                $id = (int) $request->request->get('section_id');
+                $title = trim((string) $request->request->get('section_title'));
+                $description = trim((string) $request->request->get('section_description'));
+                $position = $request->request->getInt('section_position');
+                /** @var UploadedFile|null $image */
+                $image = $request->files->get('section_image');
+
+                $section = $entityManager->getRepository(DynamicSection::class)->find($id);
+                if ($section && $title !== '' && $description !== '') {
+                    $section
+                        ->setTitle($title)
+                        ->setDescription($description)
+                        ->setPosition($position > 0 ? $position : $section->getPosition());
+
+                    if ($image instanceof UploadedFile && $image->isValid()) {
+                        $extension = $image->guessExtension() ?? $image->getClientOriginalExtension() ?? 'png';
+                        $imageName = 'section-' . uniqid('', true) . '.' . $extension;
+                        $image->move($uploadsDir, $imageName);
+                        $section->setImagePath('/uploads/' . $imageName);
+                    }
+
+                    $entityManager->flush();
+                    $message = 'Sección actualizada.';
+                }
+            }
+
+            if ($action === 'delete_dynamic_section') {
+                $id = (int) $request->request->get('section_id');
+                $section = $entityManager->getRepository(DynamicSection::class)->find($id);
+                if ($section) {
+                    $entityManager->remove($section);
+                    $entityManager->flush();
+                    $message = 'Sección eliminada.';
+                }
+            }
         }
 
         return $this->render('admin/content.html.twig', [
             'services' => $contentProvider->getServices(),
             'testimonials' => $contentProvider->getTestimonials(),
             'events' => $contentProvider->getEvents(),
+            'dynamicSections' => $contentProvider->getDynamicSections(),
             'settings' => $settingsProvider->getSettings(),
             'message' => $message,
         ]);

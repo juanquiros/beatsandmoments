@@ -5,13 +5,20 @@
 {% block body %}
 {% set whatsappUrl = settings.whatsappNumber ? 'https://wa.me/' ~ settings.whatsappNumber ~ (settings.whatsappMessage ? '?text=' ~ settings.whatsappMessage|url_encode : '') : 'https://wa.me/' %}
 {% set overlayStyle = settings.overlayImagePath ? 'background-image: url(' ~ asset(settings.overlayImagePath) ~ ');' : '' %}
+{% set heroHasVideo = heroVideoEmbed is not empty %}
 <div class="dynamic-lights" aria-hidden="true">
     <span class="light cyan"></span>
     <span class="light magenta"></span>
     <span class="light purple"></span>
 </div>
-<header class="hero">
+<header class="hero {{ heroHasVideo ? 'has-video' : '' }}">
+    {% if heroHasVideo %}
+        <div class="hero-video" aria-hidden="true">
+            <iframe src="{{ heroVideoEmbed }}" title="Video Beats and Moments" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+        </div>
+    {% endif %}
     <div class="overlay" style="{{ overlayStyle }}"></div>
+    <div class="overlay tint"></div>
     <div class="hero-content container" data-animate>
         <p class="eyebrow">Producción musical y sonido profesional</p>
         {% if settings.logoPath %}
@@ -58,6 +65,27 @@
             {% endfor %}
         </div>
     </section>
+
+    {% if dynamicSections %}
+        <section class="section dynamic-sections" data-animate>
+            <div class="container dynamic-stack">
+                {% for section in dynamicSections %}
+                    <article class="dynamic-card">
+                        <div class="dynamic-card__media">
+                            {% if section.imagePath %}
+                                <img src="{{ asset(section.imagePath) }}" alt="{{ section.title }}">
+                            {% endif %}
+                        </div>
+                        <div class="dynamic-card__body">
+                            <p class="eyebrow">Especial</p>
+                            <h3>{{ section.title }}</h3>
+                            <p>{{ section.description }}</p>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
 
     <section id="momentos" class="section muted" data-animate>
         <div class="container split">

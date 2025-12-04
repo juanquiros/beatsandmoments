@@ -43,6 +43,9 @@ class SiteSettings
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $outlookEmail = null;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $heroVideoUrl = null;
+
     #[ORM\Column(type: 'text', nullable: true)]
     private ?string $outlookAccessToken = null;
 
@@ -173,6 +176,18 @@ class SiteSettings
     public function setOutlookEmail(?string $outlookEmail): self
     {
         $this->outlookEmail = $outlookEmail;
+
+        return $this;
+    }
+
+    public function getHeroVideoUrl(): ?string
+    {
+        return $this->heroVideoUrl;
+    }
+
+    public function setHeroVideoUrl(?string $heroVideoUrl): self
+    {
+        $this->heroVideoUrl = $heroVideoUrl;
 
         return $this;
     }
