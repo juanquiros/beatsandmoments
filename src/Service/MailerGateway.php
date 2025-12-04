@@ -84,7 +84,7 @@ class MailerGateway
 
     private function buildOutlookMailer(SiteSettings $settings): ?MailerInterface
     {
-        $host = $settings->getOutlookHost();
+        $host = $settings->getOutlookHost() ?: 'smtp-mail.outlook.com';
         $username = $settings->getOutlookUsername() ?: $settings->getOutlookEmail();
         $password = $settings->getOutlookPassword();
 
@@ -95,23 +95,29 @@ class MailerGateway
         $port = $settings->getOutlookPort();
         $encryption = $settings->getOutlookEncryption() ?: 'tls';
 
-        $dsn = sprintf(
-            'smtp://%s:%s@%s%s',
-            rawurlencode($username),
-            rawurlencode($password),
-            $host,
-            $port ? ':' . $port : ''
-        );
-
-        $query = ['auth_mode' => 'login'];
-
-        if ($encryption && $encryption !== 'none') {
-            $query['encryption'] = $encryption;
-        }
-
-        $dsn .= '?' . http_build_query($query);
-
         try {
+            $dsn = sprintf(
+                'smtp://%s:%s@%s%s',
+                rawurlencode($username),
+                rawurlencode($password),
+                $host,
+                $port ? ':' . $port : ''
+            );
+
+            $query = ['auth_mode' => 'login'];
+
+            // TLS (STARTTLS) is Outlook's recommended option; allow SSL or disable if explicitly chosen.
+            if ($encryption && $encryption !== 'none') {
+                $query['encryption'] = $encryption;
+            } else {
+                $query['encryption'] = 'tls';
+            }
+
+            // Force login-only authentication to avoid XOAUTH2 attempts that can be rejected on consumer Outlook accounts.
+            $query['authenticators'] = ['login'];
+
+            $dsn .= '?' . http_build_query($query);
+
             $transport = Transport::fromDsn($dsn);
 
             return new Mailer($transport);
