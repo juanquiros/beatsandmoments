@@ -83,52 +83,46 @@
                     <label for="whatsapp_message">Mensaje inicial de WhatsApp</label>
                     <textarea id="whatsapp_message" name="whatsapp_message" rows="2" placeholder="Hola! Quisiera más info...">{{ settings.whatsappMessage }}</textarea>
                 </div>
-                <div class="field">
-                    <p class="eyebrow">Servidor de correo (Outlook)</p>
-                    <h3>Configurar SMTP de Outlook</h3>
-                    <p class="muted">Definí tus credenciales SMTP de Outlook para enviar correos desde la plataforma. Si dejás estos campos vacíos, usaremos el servidor configurado en <code>.env</code>.</p>
-                </div>
-                <div class="field">
-                    <label for="outlook_email">Correo remitente (From)</label>
-                    <input type="email" id="outlook_email" name="outlook_email" value="{{ settings.outlookEmail }}" placeholder="tu-casilla@outlook.com">
-                </div>
-                <div class="field">
-                    <label for="outlook_host">Host SMTP</label>
-                    <input type="text" id="outlook_host" name="outlook_host" value="{{ settings.outlookHost }}" placeholder="smtp.office365.com">
-                </div>
-                <div class="field">
-                    <label for="outlook_port">Puerto</label>
-                    <input type="number" id="outlook_port" name="outlook_port" value="{{ settings.outlookPort }}" placeholder="587">
-                </div>
-                <div class="field">
-                    <label for="outlook_username">Usuario</label>
-                    <input type="text" id="outlook_username" name="outlook_username" value="{{ settings.outlookUsername }}" placeholder="tu-casilla@outlook.com">
-                    <p class="muted">Si lo dejás vacío usaremos el correo remitente.</p>
-                </div>
-                <div class="field">
-                    <label for="outlook_password">Contraseña</label>
-                    <input type="password" id="outlook_password" name="outlook_password" autocomplete="off" placeholder="••••••••">
-                    <p class="muted">Usá la contraseña de aplicación de Outlook (autenticación básica). Dejá en blanco para mantener la contraseña actual.</p>
-                </div>
-                <div class="field">
-                    <label for="outlook_encryption">Cifrado</label>
-                    <select id="outlook_encryption" name="outlook_encryption">
-                        <option value="" {% if not settings.outlookEncryption %}selected{% endif %}>Automático (tls)</option>
-                        <option value="tls" {% if settings.outlookEncryption == 'tls' %}selected{% endif %}>TLS (recomendado)</option>
-                        <option value="ssl" {% if settings.outlookEncryption == 'ssl' %}selected{% endif %}>SSL</option>
-                        <option value="none" {% if settings.outlookEncryption == 'none' %}selected{% endif %}>Sin cifrado</option>
-                    </select>
-                </div>
             </div>
 
             <div class="panel-card__actions">
+                <button class="btn primary" type="submit">Guardar cambios</button>
+            </div>
+        </form>
+        <div class="panel-card">
+            <div class="panel-card__content">
+                <div class="field">
+                    <p class="eyebrow">Correo (Outlook con OAuth2)</p>
+                    <h3>Vincular Outlook</h3>
+                    <p class="muted">Conectá una cuenta de Outlook vía OAuth2 para enviar los correos de la plataforma. Si no hay una cuenta vinculada, se usará el servidor definido en <code>.env</code>.</p>
+                </div>
+                <div class="field">
+                    <div class="status-row">
+                        <span class="pill {{ settings.outlookAccessToken ? 'success' : 'muted' }}">
+                            {{ settings.outlookAccessToken ? 'Outlook vinculado' : 'Outlook no vinculado' }}
+                        </span>
+                        {% if settings.outlookEmail %}
+                            <span class="muted">Correo: {{ settings.outlookEmail }}</span>
+                        {% endif %}
+                        {% if settings.outlookExpiresAt %}
+                            <span class="muted">Expira: {{ settings.outlookExpiresAt|date('Y-m-d H:i') }}</span>
+                        {% endif %}
+                    </div>
+                </div>
                 <div class="actions-row">
-                    <button class="btn primary" type="submit">Guardar cambios</button>
+                    {% if settings.outlookAccessToken %}
+                        <form method="post" action="{{ path('app_admin_settings_outlook_disconnect') }}">
+                            <button class="btn danger" type="submit">Desvincular Outlook</button>
+                        </form>
+                    {% else %}
+                        <a class="btn secondary" href="{{ path('app_admin_settings_outlook_connect') }}">Vincular cuenta Outlook</a>
+                    {% endif %}
                     <form method="post" action="{{ path('app_admin_settings_test_outlook') }}">
                         <button class="btn secondary" type="submit">Probar conexión Outlook</button>
                     </form>
                 </div>
+                <p class="muted">Usaremos OAuth2 (sin contraseñas SMTP) para autenticar el envío. Si la sesión expira, volvé a vincular.</p>
             </div>
-        </form>
+        </div>
     </div>
 {% endblock %}

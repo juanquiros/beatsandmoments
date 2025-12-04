@@ -43,20 +43,14 @@ class SiteSettings
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $outlookEmail = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $outlookHost = null;
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $outlookAccessToken = null;
 
-    #[ORM\Column(nullable: true)]
-    private ?int $outlookPort = null;
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $outlookRefreshToken = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $outlookUsername = null;
-
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $outlookPassword = null;
-
-    #[ORM\Column(length: 20, nullable: true)]
-    private ?string $outlookEncryption = null;
+    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $outlookExpiresAt = null;
 
     public function getId(): ?int
     {
@@ -183,62 +177,38 @@ class SiteSettings
         return $this;
     }
 
-    public function getOutlookHost(): ?string
+    public function getOutlookAccessToken(): ?string
     {
-        return $this->outlookHost;
+        return $this->outlookAccessToken;
     }
 
-    public function setOutlookHost(?string $outlookHost): self
+    public function setOutlookAccessToken(?string $outlookAccessToken): self
     {
-        $this->outlookHost = $outlookHost;
+        $this->outlookAccessToken = $outlookAccessToken;
 
         return $this;
     }
 
-    public function getOutlookPort(): ?int
+    public function getOutlookRefreshToken(): ?string
     {
-        return $this->outlookPort;
+        return $this->outlookRefreshToken;
     }
 
-    public function setOutlookPort(?int $outlookPort): self
+    public function setOutlookRefreshToken(?string $outlookRefreshToken): self
     {
-        $this->outlookPort = $outlookPort;
+        $this->outlookRefreshToken = $outlookRefreshToken;
 
         return $this;
     }
 
-    public function getOutlookUsername(): ?string
+    public function getOutlookExpiresAt(): ?\DateTimeImmutable
     {
-        return $this->outlookUsername;
+        return $this->outlookExpiresAt;
     }
 
-    public function setOutlookUsername(?string $outlookUsername): self
+    public function setOutlookExpiresAt(?\DateTimeImmutable $outlookExpiresAt): self
     {
-        $this->outlookUsername = $outlookUsername;
-
-        return $this;
-    }
-
-    public function getOutlookPassword(): ?string
-    {
-        return $this->outlookPassword;
-    }
-
-    public function setOutlookPassword(?string $outlookPassword): self
-    {
-        $this->outlookPassword = $outlookPassword;
-
-        return $this;
-    }
-
-    public function getOutlookEncryption(): ?string
-    {
-        return $this->outlookEncryption;
-    }
-
-    public function setOutlookEncryption(?string $outlookEncryption): self
-    {
-        $this->outlookEncryption = $outlookEncryption;
+        $this->outlookExpiresAt = $outlookExpiresAt;
 
         return $this;
     }

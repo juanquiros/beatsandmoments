@@ -8,7 +8,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mailer\Transport;
 use Symfony\Component\Mime\Email;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Psr\Log\LoggerInterface;
+use Doctrine\ORM\EntityManagerInterface;
 
 class MailerGateway
 {
@@ -16,8 +18,16 @@ class MailerGateway
         private readonly MailerInterface $mailer,
         private readonly SettingsProvider $settingsProvider,
         private readonly LoggerInterface $logger,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly HttpClientInterface $httpClient,
         #[Autowire(env: 'MAILER_FROM')]
         private readonly string $defaultFrom,
+        #[Autowire(env: 'OUTLOOK_CLIENT_ID')]
+        private readonly string $outlookClientId,
+        #[Autowire(env: 'OUTLOOK_CLIENT_SECRET')]
+        private readonly string $outlookClientSecret,
+        #[Autowire(env: 'OUTLOOK_TENANT_ID')]
+        private readonly string $outlookTenant,
     ) {
     }
 
@@ -51,7 +61,7 @@ class MailerGateway
         $customMailer = $this->buildOutlookMailer($settings);
 
         if (! $customMailer instanceof MailerInterface) {
-            throw new \RuntimeException('No hay configuración SMTP de Outlook válida para probar.');
+            throw new \RuntimeException('No hay una cuenta de Outlook vinculada para probar.');
         }
 
         $from = $settings->getOutlookEmail() ?: $this->defaultFrom;
@@ -68,15 +78,7 @@ class MailerGateway
         } catch (\Symfony\Component\Mailer\Exception\TransportExceptionInterface $exception) {
             $message = strtolower($exception->getMessage());
 
-            if (str_contains($message, 'basic authentication is disabled') || str_contains($message, '5.7.139')) {
-                throw new \RuntimeException('Outlook rechazó el inicio de sesión porque la autenticación básica SMTP está deshabilitada para la cuenta. Usá una contraseña de aplicación (sin OAuth) y asegurate de tener habilitado "SMTP AUTH" en el buzón.', 0, $exception);
-            }
-
-            if (str_contains($message, 'authentication unsuccessful') || str_contains($message, 'invalid credentials') || str_contains($message, '535')) {
-                throw new \RuntimeException('El servidor rechazó el inicio de sesión SMTP de Outlook. Verificá usuario, contraseña de aplicación y cifrado (TLS/SSL) y que SMTP AUTH esté permitido.', 0, $exception);
-            }
-
-            throw new \RuntimeException('No pudimos autenticar contra Outlook SMTP: ' . $exception->getMessage(), 0, $exception);
+            throw new \RuntimeException('No pudimos autenticar contra Outlook con OAuth: ' . $exception->getMessage(), 0, $exception);
         } catch (\Throwable $exception) {
             throw new \RuntimeException('No pudimos completar la conexión SMTP de Outlook: ' . $exception->getMessage(), 0, $exception);
         }
@@ -84,45 +86,76 @@ class MailerGateway
 
     private function buildOutlookMailer(SiteSettings $settings): ?MailerInterface
     {
-        $host = $settings->getOutlookHost() ?: 'smtp-mail.outlook.com';
-        $username = $settings->getOutlookUsername() ?: $settings->getOutlookEmail();
-        $password = $settings->getOutlookPassword();
+        $email = $settings->getOutlookEmail();
+        $accessToken = $this->getValidAccessToken($settings);
 
-        if (! $host || ! $username || ! $password) {
+        if (! $email || ! $accessToken) {
             return null;
         }
 
-        $port = $settings->getOutlookPort();
-        $encryption = $settings->getOutlookEncryption() ?: 'tls';
-
         try {
             $dsn = sprintf(
-                'smtp://%s:%s@%s%s',
-                rawurlencode($username),
-                rawurlencode($password),
-                $host,
-                $port ? ':' . $port : ''
+                'smtp://%s@smtp.office365.com:587?encryption=tls&auth_mode=xoauth2&access_token=%s',
+                rawurlencode($email),
+                rawurlencode($accessToken)
             );
-
-            $query = ['auth_mode' => 'login'];
-
-            // TLS (STARTTLS) is Outlook's recommended option; allow SSL or disable if explicitly chosen.
-            if ($encryption && $encryption !== 'none') {
-                $query['encryption'] = $encryption;
-            } else {
-                $query['encryption'] = 'tls';
-            }
-
-            // Force login-only authentication to avoid XOAUTH2 attempts that can be rejected on consumer Outlook accounts.
-            $query['authenticators'] = ['login'];
-
-            $dsn .= '?' . http_build_query($query);
 
             $transport = Transport::fromDsn($dsn);
 
             return new Mailer($transport);
         } catch (\Throwable $exception) {
             $this->logger->error('No se pudo crear el transport Outlook personalizado', ['exception' => $exception]);
+
+            return null;
+        }
+    }
+
+    private function getValidAccessToken(SiteSettings $settings): ?string
+    {
+        $accessToken = $settings->getOutlookAccessToken();
+        $expiresAt = $settings->getOutlookExpiresAt();
+
+        if ($accessToken && $expiresAt instanceof \DateTimeImmutable && $expiresAt > (new \DateTimeImmutable('+2 minutes'))) {
+            return $accessToken;
+        }
+
+        $refreshToken = $settings->getOutlookRefreshToken();
+
+        if (! $refreshToken) {
+            return null;
+        }
+
+        try {
+            $response = $this->httpClient->request('POST', sprintf('https://login.microsoftonline.com/%s/oauth2/v2.0/token', $this->outlookTenant), [
+                'body' => [
+                    'client_id' => $this->outlookClientId,
+                    'client_secret' => $this->outlookClientSecret,
+                    'grant_type' => 'refresh_token',
+                    'refresh_token' => $refreshToken,
+                    'scope' => 'offline_access https://outlook.office365.com/SMTP.Send email openid profile',
+                ],
+            ]);
+
+            $data = $response->toArray(false);
+
+            if (!isset($data['access_token'])) {
+                return null;
+            }
+
+            $newAccessToken = (string) $data['access_token'];
+            $newRefreshToken = isset($data['refresh_token']) ? (string) $data['refresh_token'] : $refreshToken;
+            $expiresIn = isset($data['expires_in']) ? (int) $data['expires_in'] : 3600;
+
+            $settings
+                ->setOutlookAccessToken($newAccessToken)
+                ->setOutlookRefreshToken($newRefreshToken)
+                ->setOutlookExpiresAt((new \DateTimeImmutable())->modify(sprintf('+%d seconds', $expiresIn)));
+
+            $this->entityManager->flush();
+
+            return $newAccessToken;
+        } catch (\Throwable $exception) {
+            $this->logger->error('No se pudo refrescar el token de Outlook', ['exception' => $exception]);
 
             return null;
         }
