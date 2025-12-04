@@ -8,10 +8,13 @@ use DateInterval;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\Email;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 
 class AuthController extends AbstractController
@@ -36,7 +39,12 @@ class AuthController extends AbstractController
     }
 
     #[Route('/admin/forgot-password', name: 'app_forgot_password', methods: ['GET', 'POST'])]
-    public function forgotPassword(Request $request, UserRepository $userRepository, EntityManagerInterface $entityManager): Response
+    public function forgotPassword(
+        Request $request,
+        UserRepository $userRepository,
+        EntityManagerInterface $entityManager,
+        MailerInterface $mailer
+    ): Response
     {
         $sent = false;
         $providedEmail = '';
@@ -51,7 +59,23 @@ class AuthController extends AbstractController
                     $user->setResetRequestedAt(new DateTimeImmutable());
                     $entityManager->flush();
 
-                    $this->addFlash('success', 'Generamos un enlace para restablecer tu contraseña. Usá el token provisto para continuar.');
+                    $resetLink = $this->generateUrl('app_reset_password', ['token' => $token], UrlGeneratorInterface::ABSOLUTE_URL);
+
+                    $email = (new Email())
+                        ->from('no-reply@beatsandmoments.ar')
+                        ->to($user->getEmail())
+                        ->subject('Restablecer contraseña - Beats and Moments')
+                        ->html(<<<HTML
+                            <p>Hola {$user->getEmail()},</p>
+                            <p>Recibimos tu solicitud para restablecer la contraseña del panel de Beats and Moments.</p>
+                            <p>Ingresá con el siguiente enlace (válido por 24 horas): <a href="{$resetLink}">Restablecer contraseña</a></p>
+                            <p>Si el enlace no funciona, copiá y pegá este token: <strong>{$token}</strong></p>
+                            <p>Si no hiciste esta solicitud, podés ignorar este correo.</p>
+                        HTML);
+
+                    $mailer->send($email);
+
+                    $this->addFlash('success', 'Generamos un enlace para restablecer tu contraseña y lo enviamos por email. Usá el token provisto para continuar.');
                     $this->addFlash('token', $token);
                 }
             }
