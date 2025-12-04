@@ -375,6 +375,7 @@ class AdminController extends AbstractController
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
         $message = null;
+        $errors = [];
 
         $filesystem = new Filesystem();
         $uploadsDir = $projectDir . '/public/uploads';
@@ -388,7 +389,11 @@ class AdminController extends AbstractController
                 $description = trim((string) $request->request->get('service_description'));
                 $icon = trim((string) $request->request->get('service_icon')) ?: '🎧';
 
-                if ($title !== '' && $description !== '') {
+                if ($title === '' || $description === '') {
+                    $errors[] = 'Completá el título y la descripción del servicio.';
+                }
+
+                if (empty($errors)) {
                     $service = (new ServiceItem())
                         ->setTitle($title)
                         ->setDescription($description)
@@ -415,7 +420,11 @@ class AdminController extends AbstractController
                 $name = trim((string) $request->request->get('testimonial_name'));
                 $quote = trim((string) $request->request->get('testimonial_quote'));
 
-                if ($name !== '' && $quote !== '') {
+                if ($name === '' || $quote === '') {
+                    $errors[] = 'Completá el nombre y el testimonio.';
+                }
+
+                if (empty($errors)) {
                     $testimonial = (new Testimonial())
                         ->setName($name)
                         ->setQuote($quote)
@@ -442,7 +451,11 @@ class AdminController extends AbstractController
                 $detail = trim((string) $request->request->get('event_detail'));
                 $location = trim((string) $request->request->get('event_location'));
 
-                if ($name !== '' && $detail !== '') {
+                if ($name === '' || $detail === '') {
+                    $errors[] = 'Completá el nombre y la descripción del evento.';
+                }
+
+                if (empty($errors)) {
                     $event = (new EventHighlight())
                         ->setName($name)
                         ->setDetail($detail)
@@ -472,7 +485,17 @@ class AdminController extends AbstractController
                 /** @var UploadedFile|null $image */
                 $image = $request->files->get('section_image');
 
-                if ($title !== '' && $description !== '' && $image instanceof UploadedFile && $image->isValid()) {
+                if ($title === '' || $description === '') {
+                    $errors[] = 'Completá el título y la descripción de la sección.';
+                }
+
+                if (!$image instanceof UploadedFile || !$image->isValid()) {
+                    $errors[] = 'Subí una imagen válida para la sección.';
+                } elseif (strpos((string) $image->getMimeType(), 'image/') !== 0) {
+                    $errors[] = 'El archivo de la sección debe ser una imagen.';
+                }
+
+                if (empty($errors)) {
                     $extension = $image->guessExtension() ?? $image->getClientOriginalExtension() ?? 'png';
                     $imageName = 'section-' . uniqid('', true) . '.' . $extension;
                     $image->move($uploadsDir, $imageName);
@@ -498,7 +521,20 @@ class AdminController extends AbstractController
                 $image = $request->files->get('section_image');
 
                 $section = $entityManager->getRepository(DynamicSection::class)->find($id);
-                if ($section && $title !== '' && $description !== '') {
+
+                if (!$section) {
+                    $errors[] = 'No se encontró la sección seleccionada.';
+                }
+
+                if ($title === '' || $description === '') {
+                    $errors[] = 'Completá el título y la descripción de la sección.';
+                }
+
+                if ($image instanceof UploadedFile && (!$image->isValid() || strpos((string) $image->getMimeType(), 'image/') !== 0)) {
+                    $errors[] = 'La imagen nueva no es válida. Subí un archivo de imagen.';
+                }
+
+                if ($section && empty($errors)) {
                     $section
                         ->setTitle($title)
                         ->setDescription($description)
@@ -534,6 +570,7 @@ class AdminController extends AbstractController
             'dynamicSections' => $contentProvider->getDynamicSections(),
             'settings' => $settingsProvider->getSettings(),
             'message' => $message,
+            'errors' => $errors,
         ]);
     }
 }
