@@ -121,6 +121,9 @@ p {
     position: absolute;
     inset: 0;
     background: url('https://images.unsplash.com/photo-1489515217757-5fd1be406fef?auto=format&fit=crop&w=1400&q=80') center/cover;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
     opacity: 0.16;
     filter: saturate(0.8);
 }
@@ -653,6 +656,50 @@ textarea {
 
 .panel-card__actions {
     white-space: nowrap;
+}
+
+.pill-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.pill {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.pill .icon {
+    font-size: 20px;
+    line-height: 1;
+}
+
+.pill__body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.pill__body small {
+    color: #a4b0c0;
+}
+
+.pill__delete {
+    background: transparent;
+    border: none;
+    color: #a4b0c0;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.pill__delete:hover {
+    color: #ff6b6b;
 }
 
 .table-wrapper {

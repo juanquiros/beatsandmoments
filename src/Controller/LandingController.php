@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Visit;
+use App\Service\ContentProvider;
 use App\Service\SettingsProvider;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
@@ -14,7 +15,7 @@ use Symfony\Component\Routing\Annotation\Route;
 class LandingController extends AbstractController
 {
     #[Route('/', name: 'app_landing', methods: ['GET', 'POST'])]
-    public function __invoke(Request $request, EntityManagerInterface $entityManager, SettingsProvider $settingsProvider): Response
+    public function __invoke(Request $request, EntityManagerInterface $entityManager, SettingsProvider $settingsProvider, ContentProvider $contentProvider): Response
     {
         $settings = $settingsProvider->getSettings();
 
@@ -63,28 +64,7 @@ class LandingController extends AbstractController
             }
         }
 
-        $services = [
-            [
-                'title' => 'DJ sets a medida',
-                'description' => 'Curaduría musical personalizada para cada tipo de evento: bodas, corporativos, cumpleaños y más.',
-                'icon' => '🎧',
-            ],
-            [
-                'title' => 'Equipos de sonido premium',
-                'description' => 'Line arrays, subwoofers, mixers y microfonía profesional con técnicos especializados.',
-                'icon' => '🔊',
-            ],
-            [
-                'title' => 'Iluminación y ambientación',
-                'description' => 'Luces robóticas, ambientación LED y efectos especiales para acompañar cada momento.',
-                'icon' => '✨',
-            ],
-            [
-                'title' => 'Cobertura integral',
-                'description' => 'Transporte, armado, pruebas de sonido y operación en vivo incluidos en cada producción.',
-                'icon' => '🚚',
-            ],
-        ];
+        $services = $contentProvider->getServices();
 
         $highlights = [
             [
@@ -101,35 +81,9 @@ class LandingController extends AbstractController
             ],
         ];
 
-        $events = [
-            [
-                'name' => 'Casamientos y fiestas sociales',
-                'detail' => 'Recepción cálida, baile sin cortes y cierres épicos que se recuerdan.',
-            ],
-            [
-                'name' => 'Eventos corporativos',
-                'detail' => 'Presentaciones, lanzamientos y after offices con audio e iluminación impecables.',
-            ],
-            [
-                'name' => 'DJ sets para bares y rooftops',
-                'detail' => 'Selecciones house, pop y electrónica con sonido balanceado para cada espacio.',
-            ],
-        ];
+        $events = $contentProvider->getEvents();
 
-        $testimonials = [
-            [
-                'name' => 'Sofi & Marcos',
-                'quote' => 'La música acompañó cada momento y el sonido fue impecable. ¡La pista no se vació nunca!'
-            ],
-            [
-                'name' => 'Ana, Evento Corporativo',
-                'quote' => 'Llegaron puntuales, armaron todo rapidísimo y entendieron perfecto la energía que buscábamos.'
-            ],
-            [
-                'name' => 'Luis, Bar Manager',
-                'quote' => 'Siempre profesionales. El set fue perfecto para el rooftop y el público quedó encantado.'
-            ],
-        ];
+        $testimonials = $contentProvider->getTestimonials();
 
         return $this->render('landing/index.html.twig', [
             'services' => $services,

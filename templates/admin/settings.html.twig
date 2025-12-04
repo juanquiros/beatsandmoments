@@ -43,6 +43,16 @@
                     <p class="muted">Se usará al compartir la web en redes.</p>
                 </div>
                 <div class="field">
+                    <label for="overlay_image">Imagen de fondo del hero</label>
+                    {% if settings.overlayImagePath %}
+                        <div class="preview">
+                            <img src="{{ asset(settings.overlayImagePath) }}" alt="Overlay actual">
+                        </div>
+                    {% endif %}
+                    <input type="file" id="overlay_image" name="overlay_image" accept="image/*">
+                    <p class="muted">Se aplica sobre el encabezado principal.</p>
+                </div>
+                <div class="field">
                     <label for="logo">Logo (genera el favicon)</label>
                     {% if settings.logoPath %}
                         <div class="preview">

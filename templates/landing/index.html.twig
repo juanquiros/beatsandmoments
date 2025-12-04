@@ -4,8 +4,9 @@
 
 {% block body %}
 {% set whatsappUrl = settings.whatsappNumber ? 'https://wa.me/' ~ settings.whatsappNumber ~ (settings.whatsappMessage ? '?text=' ~ settings.whatsappMessage|url_encode : '') : 'https://wa.me/' %}
+{% set overlayStyle = settings.overlayImagePath ? 'background-image: url(' ~ asset(settings.overlayImagePath) ~ ');' : '' %}
 <header class="hero">
-    <div class="overlay"></div>
+    <div class="overlay" style="{{ overlayStyle }}"></div>
     <div class="hero-content container" data-animate>
         <p class="eyebrow">Producción musical y sonido profesional</p>
         {% if settings.logoPath %}
@@ -109,6 +110,9 @@
                 <article class="card">
                     <h3>{{ event.name }}</h3>
                     <p>{{ event.detail }}</p>
+                    {% if event.location %}
+                        <p class="muted">Cobertura: {{ event.location }}</p>
+                    {% endif %}
                 </article>
             {% endfor %}
         </div>

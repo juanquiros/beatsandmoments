@@ -1,0 +1,164 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Contenido del sitio | Beats and Moments{% endblock %}
+
+{% block body %}
+    <div class="page-shell admin-shell">
+        <header class="admin-header">
+            <div>
+                <p class="eyebrow">Panel</p>
+                <h1>Contenido principal</h1>
+                <p class="muted">Gestioná servicios, testimonios y eventos mostrados en la página.</p>
+            </div>
+            <div class="admin-actions">
+                <a class="btn ghost" href="{{ path('app_admin_dashboard') }}">Volver al panel</a>
+                <a class="btn secondary" href="{{ path('app_admin_settings') }}">Configurar sitio</a>
+                <form method="post" action="{{ path('app_logout') }}">
+                    <button class="btn secondary" type="submit">Cerrar sesión</button>
+                </form>
+            </div>
+        </header>
+
+        {% if message %}
+            <div class="alert success">{{ message }}</div>
+        {% endif %}
+
+        <section class="panel-card form-panel">
+            <div class="panel-card__content">
+                <div class="panel-header">
+                    <div>
+                        <p class="eyebrow">Servicios</p>
+                        <h3>Lo que ofrecemos</h3>
+                    </div>
+                    <div class="muted">Se muestran en la sección "Servicios" de la landing.</div>
+                </div>
+                <div class="pill-list">
+                    {% for service in services %}
+                        <form method="post" class="pill">
+                            <input type="hidden" name="action" value="delete_service">
+                            <input type="hidden" name="service_id" value="{{ service.id }}">
+                            <span class="icon">{{ service.icon }}</span>
+                            <div class="pill__body">
+                                <strong>{{ service.title }}</strong>
+                                <small>{{ service.description }}</small>
+                            </div>
+                            <button type="submit" class="pill__delete" aria-label="Eliminar servicio">×</button>
+                        </form>
+                    {% else %}
+                        <p class="muted">No hay servicios cargados aún.</p>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="panel-divider"></div>
+            <form method="post" class="form-grid">
+                <input type="hidden" name="action" value="add_service">
+                <div class="field">
+                    <label for="service_title">Título</label>
+                    <input id="service_title" name="service_title" type="text" placeholder="DJ sets a medida" required>
+                </div>
+                <div class="field">
+                    <label for="service_description">Descripción</label>
+                    <textarea id="service_description" name="service_description" rows="2" placeholder="Curaduría musical personalizada" required></textarea>
+                </div>
+                <div class="field">
+                    <label for="service_icon">Icono (emoji)</label>
+                    <input id="service_icon" name="service_icon" type="text" maxlength="6" placeholder="🎧">
+                </div>
+                <div class="panel-card__actions">
+                    <button class="btn primary" type="submit">Agregar servicio</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="panel-card form-panel">
+            <div class="panel-card__content">
+                <div class="panel-header">
+                    <div>
+                        <p class="eyebrow">Testimonios</p>
+                        <h3>Voces de clientes</h3>
+                    </div>
+                    <div class="muted">Se muestran en la sección de testimonios.</div>
+                </div>
+                <div class="pill-list">
+                    {% for testimonial in testimonials %}
+                        <form method="post" class="pill">
+                            <input type="hidden" name="action" value="delete_testimonial">
+                            <input type="hidden" name="testimonial_id" value="{{ testimonial.id }}">
+                            <div class="pill__body">
+                                <strong>{{ testimonial.name }}</strong>
+                                <small>{{ testimonial.quote }}</small>
+                            </div>
+                            <button type="submit" class="pill__delete" aria-label="Eliminar testimonio">×</button>
+                        </form>
+                    {% else %}
+                        <p class="muted">No hay testimonios cargados aún.</p>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="panel-divider"></div>
+            <form method="post" class="form-grid">
+                <input type="hidden" name="action" value="add_testimonial">
+                <div class="field">
+                    <label for="testimonial_name">Nombre</label>
+                    <input id="testimonial_name" name="testimonial_name" type="text" placeholder="Sofi & Marcos" required>
+                </div>
+                <div class="field">
+                    <label for="testimonial_quote">Testimonio</label>
+                    <textarea id="testimonial_quote" name="testimonial_quote" rows="2" placeholder="La música acompañó cada momento" required></textarea>
+                </div>
+                <div class="panel-card__actions">
+                    <button class="btn primary" type="submit">Agregar testimonio</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="panel-card form-panel">
+            <div class="panel-card__content">
+                <div class="panel-header">
+                    <div>
+                        <p class="eyebrow">Eventos y coberturas</p>
+                        <h3>Dónde sonamos</h3>
+                    </div>
+                    <div class="muted">Configura los eventos producidos y las zonas de cobertura.</div>
+                </div>
+                <div class="pill-list">
+                    {% for event in events %}
+                        <form method="post" class="pill">
+                            <input type="hidden" name="action" value="delete_event">
+                            <input type="hidden" name="event_id" value="{{ event.id }}">
+                            <div class="pill__body">
+                                <strong>{{ event.name }}</strong>
+                                <small>{{ event.detail }}</small>
+                                {% if event.location %}
+                                    <small class="muted">{{ event.location }}</small>
+                                {% endif %}
+                            </div>
+                            <button type="submit" class="pill__delete" aria-label="Eliminar evento">×</button>
+                        </form>
+                    {% else %}
+                        <p class="muted">No hay eventos cargados aún.</p>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="panel-divider"></div>
+            <form method="post" class="form-grid">
+                <input type="hidden" name="action" value="add_event">
+                <div class="field">
+                    <label for="event_name">Nombre del evento</label>
+                    <input id="event_name" name="event_name" type="text" placeholder="Casamientos y fiestas sociales" required>
+                </div>
+                <div class="field">
+                    <label for="event_detail">Descripción</label>
+                    <textarea id="event_detail" name="event_detail" rows="2" placeholder="Recepción cálida, baile sin cortes..." required></textarea>
+                </div>
+                <div class="field">
+                    <label for="event_location">Lugar o cobertura</label>
+                    <input id="event_location" name="event_location" type="text" placeholder="Buenos Aires / AMBA">
+                </div>
+                <div class="panel-card__actions">
+                    <button class="btn primary" type="submit">Agregar evento</button>
+                </div>
+            </form>
+        </section>
+    </div>
+{% endblock %}

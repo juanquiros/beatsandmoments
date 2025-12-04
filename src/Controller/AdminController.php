@@ -5,7 +5,11 @@ namespace App\Controller;
 use App\Service\SettingsProvider;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use App\Service\ContentProvider;
 use App\Repository\VisitRepository;
+use App\Entity\EventHighlight;
+use App\Entity\ServiceItem;
+use App\Entity\Testimonial;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -95,6 +99,16 @@ class AdminController extends AbstractController
                 $settings->setMetaImagePath('/uploads/' . $metaImageName);
             }
 
+            /** @var UploadedFile|null $overlay */
+            $overlay = $request->files->get('overlay_image');
+            if ($overlay instanceof UploadedFile && $overlay->isValid()) {
+                $extension = $overlay->guessExtension() ?? $overlay->getClientOriginalExtension() ?? 'png';
+                $overlayName = 'overlay-' . uniqid('', true) . '.' . $extension;
+                $overlay->move($uploadsDir, $overlayName);
+
+                $settings->setOverlayImagePath('/uploads/' . $overlayName);
+            }
+
             $entityManager->flush();
             $success = true;
         }
@@ -102,6 +116,112 @@ class AdminController extends AbstractController
         return $this->render('admin/settings.html.twig', [
             'settings' => $settings,
             'success' => $success,
+        ]);
+    }
+
+    #[Route('/admin/contenido', name: 'app_admin_content', methods: ['GET', 'POST'])]
+    public function content(
+        Request $request,
+        ContentProvider $contentProvider,
+        EntityManagerInterface $entityManager,
+        SettingsProvider $settingsProvider,
+    ): Response {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+
+        $message = null;
+
+        if ($request->isMethod('POST')) {
+            $action = (string) $request->request->get('action');
+
+            if ($action === 'add_service') {
+                $title = trim((string) $request->request->get('service_title'));
+                $description = trim((string) $request->request->get('service_description'));
+                $icon = trim((string) $request->request->get('service_icon')) ?: '🎧';
+
+                if ($title !== '' && $description !== '') {
+                    $service = (new ServiceItem())
+                        ->setTitle($title)
+                        ->setDescription($description)
+                        ->setIcon($icon)
+                        ->setPosition($contentProvider->nextServicePosition());
+
+                    $entityManager->persist($service);
+                    $entityManager->flush();
+                    $message = 'Servicio agregado correctamente.';
+                }
+            }
+
+            if ($action === 'delete_service') {
+                $id = (int) $request->request->get('service_id');
+                $service = $entityManager->getRepository(ServiceItem::class)->find($id);
+                if ($service) {
+                    $entityManager->remove($service);
+                    $entityManager->flush();
+                    $message = 'Servicio eliminado.';
+                }
+            }
+
+            if ($action === 'add_testimonial') {
+                $name = trim((string) $request->request->get('testimonial_name'));
+                $quote = trim((string) $request->request->get('testimonial_quote'));
+
+                if ($name !== '' && $quote !== '') {
+                    $testimonial = (new Testimonial())
+                        ->setName($name)
+                        ->setQuote($quote)
+                        ->setPosition($contentProvider->nextTestimonialPosition());
+
+                    $entityManager->persist($testimonial);
+                    $entityManager->flush();
+                    $message = 'Testimonio agregado.';
+                }
+            }
+
+            if ($action === 'delete_testimonial') {
+                $id = (int) $request->request->get('testimonial_id');
+                $testimonial = $entityManager->getRepository(Testimonial::class)->find($id);
+                if ($testimonial) {
+                    $entityManager->remove($testimonial);
+                    $entityManager->flush();
+                    $message = 'Testimonio eliminado.';
+                }
+            }
+
+            if ($action === 'add_event') {
+                $name = trim((string) $request->request->get('event_name'));
+                $detail = trim((string) $request->request->get('event_detail'));
+                $location = trim((string) $request->request->get('event_location'));
+
+                if ($name !== '' && $detail !== '') {
+                    $event = (new EventHighlight())
+                        ->setName($name)
+                        ->setDetail($detail)
+                        ->setLocation($location !== '' ? $location : null)
+                        ->setPosition($contentProvider->nextEventPosition());
+
+                    $entityManager->persist($event);
+                    $entityManager->flush();
+                    $message = 'Evento agregado.';
+                }
+            }
+
+            if ($action === 'delete_event') {
+                $id = (int) $request->request->get('event_id');
+                $event = $entityManager->getRepository(EventHighlight::class)->find($id);
+                if ($event) {
+                    $entityManager->remove($event);
+                    $entityManager->flush();
+                    $message = 'Evento eliminado.';
+                }
+            }
+        }
+
+        return $this->render('admin/content.html.twig', [
+            'services' => $contentProvider->getServices(),
+            'testimonials' => $contentProvider->getTestimonials(),
+            'events' => $contentProvider->getEvents(),
+            'settings' => $settingsProvider->getSettings(),
+            'message' => $message,
         ]);
     }
 }

@@ -28,6 +28,9 @@ class SiteSettings
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $faviconPath = null;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $overlayImagePath = null;
+
     #[ORM\Column(length: 50, nullable: true)]
     private ?string $whatsappNumber = null;
 
@@ -95,6 +98,18 @@ class SiteSettings
     public function setFaviconPath(?string $faviconPath): self
     {
         $this->faviconPath = $faviconPath;
+
+        return $this;
+    }
+
+    public function getOverlayImagePath(): ?string
+    {
+        return $this->overlayImagePath;
+    }
+
+    public function setOverlayImagePath(?string $overlayImagePath): self
+    {
+        $this->overlayImagePath = $overlayImagePath;
 
         return $this;
     }
