@@ -227,7 +227,15 @@ class AdminController extends AbstractController
             $data = $tokenResponse->toArray(false);
 
             if (!isset($data['access_token'])) {
-                throw new \RuntimeException('Outlook no devolvió un token de acceso.');
+                $errorMessage = 'Outlook no devolvió un token de acceso.';
+
+                if (isset($data['error_description'])) {
+                    $errorMessage .= ' Detalle: ' . $data['error_description'];
+                } elseif (isset($data['error'])) {
+                    $errorMessage .= ' Detalle: ' . $data['error'];
+                }
+
+                throw new \RuntimeException($errorMessage);
             }
 
             $accessToken = (string) $data['access_token'];
