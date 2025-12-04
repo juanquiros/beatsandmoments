@@ -19,18 +19,21 @@
             </div>
         </header>
 
-        {% if message %}
-            <div class="alert success">{{ message }}</div>
-        {% endif %}
-        {% if errors is defined and errors|length %}
+        {% for flash in app.flashes('success') %}
+            <div class="alert success">{{ flash }}</div>
+        {% endfor %}
+        {% for flashErrors in app.flashes('error_list') %}
             <div class="alert error">
                 <ul>
-                    {% for error in errors %}
+                    {% for error in flashErrors %}
                         <li>{{ error }}</li>
                     {% endfor %}
                 </ul>
             </div>
-        {% endif %}
+        {% endfor %}
+        {% for flash in app.flashes('error') %}
+            <div class="alert error">{{ flash }}</div>
+        {% endfor %}
 
         <section class="panel-card form-panel">
             <div class="panel-card__content">
@@ -90,7 +93,7 @@
                 </div>
                 <div class="pill-list stack">
                     {% for section in dynamicSections %}
-                        <form method="post" enctype="multipart/form-data" class="pill pill--block">
+                        <form method="post" action="{{ path('app_admin_content') }}" enctype="multipart/form-data" class="pill pill--block">
                             <input type="hidden" name="action" value="update_dynamic_section">
                             <input type="hidden" name="section_id" value="{{ section.id }}">
                             <div class="pill__body grid">
@@ -128,7 +131,7 @@
                 </div>
             </div>
             <div class="panel-divider"></div>
-            <form method="post" enctype="multipart/form-data" class="form-grid">
+            <form method="post" action="{{ path('app_admin_content') }}" enctype="multipart/form-data" class="form-grid">
                 <input type="hidden" name="action" value="add_dynamic_section">
                 <div class="field">
                     <label for="section_title_new">Título</label>

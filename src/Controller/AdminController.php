@@ -392,7 +392,8 @@ class AdminController extends AbstractController
         $filesystem->mkdir($uploadsDir);
 
         if ($request->isMethod('POST')) {
-            $action = (string) $request->request->get('action');
+            $rawAction = $request->request->all('action');
+            $action = is_array($rawAction) ? (string) end($rawAction) : (string) $rawAction;
 
             if ($action === '') {
                 $errors[] = 'No se pudo procesar el formulario. Usá los botones de guardar o eliminar para enviar los cambios.';
@@ -578,6 +579,15 @@ class AdminController extends AbstractController
                     $message = 'Sección eliminada.';
                 }
             }
+            if ($message) {
+                $this->addFlash('success', $message);
+            }
+
+            if (!empty($errors)) {
+                $this->addFlash('error_list', $errors);
+            }
+
+            return $this->redirectToRoute('app_admin_content');
         }
 
         return $this->render('admin/content.html.twig', [
