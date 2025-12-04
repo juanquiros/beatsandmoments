@@ -44,6 +44,28 @@ class MailerGateway
         $this->mailer->send($email);
     }
 
+    public function sendOutlookTestEmail(): void
+    {
+        $settings = $this->settingsProvider->getSettings();
+
+        $customMailer = $this->buildOutlookMailer($settings);
+
+        if (! $customMailer instanceof MailerInterface) {
+            throw new \RuntimeException('No hay configuración SMTP de Outlook válida para probar.');
+        }
+
+        $from = $settings->getOutlookEmail() ?: $this->defaultFrom;
+        $to = $from;
+
+        $email = (new Email())
+            ->from($from)
+            ->to($to)
+            ->subject('Prueba de conexión de Outlook')
+            ->text('Este es un correo de prueba para confirmar la configuración SMTP de Outlook.');
+
+        $customMailer->send($email);
+    }
+
     private function buildOutlookMailer(SiteSettings $settings): ?MailerInterface
     {
         $host = $settings->getOutlookHost();

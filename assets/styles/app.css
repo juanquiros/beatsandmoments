@@ -715,6 +715,13 @@ textarea {
     white-space: nowrap;
 }
 
+.actions-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
 .pill-list {
     display: flex;
     flex-direction: column;

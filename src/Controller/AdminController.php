@@ -6,6 +6,7 @@ use App\Service\SettingsProvider;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use App\Service\ContentProvider;
+use App\Service\MailerGateway;
 use App\Repository\ContactMessageRepository;
 use App\Repository\VisitRepository;
 use App\Entity\EventHighlight;
@@ -144,6 +145,21 @@ class AdminController extends AbstractController
             'settings' => $settings,
             'success' => $success,
         ]);
+    }
+
+    #[Route('/admin/settings/test-outlook', name: 'app_admin_settings_test_outlook', methods: ['POST'])]
+    public function testOutlookConnection(MailerGateway $mailerGateway): Response
+    {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+
+        try {
+            $mailerGateway->sendOutlookTestEmail();
+            $this->addFlash('success', 'Enviamos un correo de prueba con la configuración de Outlook. Revisá tu bandeja de entrada.');
+        } catch (\Throwable $exception) {
+            $this->addFlash('error', 'No pudimos enviar el correo de prueba. Verificá los datos de Outlook y guardá antes de probar de nuevo.');
+        }
+
+        return $this->redirectToRoute('app_admin_settings');
     }
 
     #[Route('/admin/mensajes', name: 'app_admin_messages', methods: ['GET'])]
