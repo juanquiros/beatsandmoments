@@ -69,11 +69,11 @@ class MailerGateway
             $message = strtolower($exception->getMessage());
 
             if (str_contains($message, 'basic authentication is disabled') || str_contains($message, '5.7.139')) {
-                throw new \RuntimeException('Outlook rechazó el inicio de sesión porque la autenticación SMTP básica está deshabilitada. Activá "SMTP AUTH" en la cuenta o generá una contraseña de aplicación para poder enviar.', 0, $exception);
+                throw new \RuntimeException('Outlook rechazó el inicio de sesión porque la autenticación básica SMTP está deshabilitada para la cuenta. Usá una contraseña de aplicación (sin OAuth) y asegurate de tener habilitado "SMTP AUTH" en el buzón.', 0, $exception);
             }
 
             if (str_contains($message, 'authentication unsuccessful') || str_contains($message, 'invalid credentials') || str_contains($message, '535')) {
-                throw new \RuntimeException('El servidor rechazó el inicio de sesión SMTP de Outlook. Verificá usuario, contraseña y cifrado (TLS/SSL) y que SMTP AUTH esté permitido.', 0, $exception);
+                throw new \RuntimeException('El servidor rechazó el inicio de sesión SMTP de Outlook. Verificá usuario, contraseña de aplicación y cifrado (TLS/SSL) y que SMTP AUTH esté permitido.', 0, $exception);
             }
 
             throw new \RuntimeException('No pudimos autenticar contra Outlook SMTP: ' . $exception->getMessage(), 0, $exception);
@@ -103,9 +103,13 @@ class MailerGateway
             $port ? ':' . $port : ''
         );
 
+        $query = ['auth_mode' => 'login'];
+
         if ($encryption && $encryption !== 'none') {
-            $dsn .= '?encryption=' . urlencode($encryption);
+            $query['encryption'] = $encryption;
         }
+
+        $dsn .= '?' . http_build_query($query);
 
         try {
             $transport = Transport::fromDsn($dsn);
