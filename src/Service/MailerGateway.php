@@ -66,7 +66,17 @@ class MailerGateway
         try {
             $customMailer->send($email);
         } catch (\Symfony\Component\Mailer\Exception\TransportExceptionInterface $exception) {
-            throw new \RuntimeException('El servidor rechazó el inicio de sesión SMTP de Outlook. Verificá usuario, contraseña y cifrado.', 0, $exception);
+            $message = strtolower($exception->getMessage());
+
+            if (str_contains($message, 'basic authentication is disabled') || str_contains($message, '5.7.139')) {
+                throw new \RuntimeException('Outlook rechazó el inicio de sesión porque la autenticación SMTP básica está deshabilitada. Activá "SMTP AUTH" en la cuenta o generá una contraseña de aplicación para poder enviar.', 0, $exception);
+            }
+
+            if (str_contains($message, 'authentication unsuccessful') || str_contains($message, 'invalid credentials') || str_contains($message, '535')) {
+                throw new \RuntimeException('El servidor rechazó el inicio de sesión SMTP de Outlook. Verificá usuario, contraseña y cifrado (TLS/SSL) y que SMTP AUTH esté permitido.', 0, $exception);
+            }
+
+            throw new \RuntimeException('No pudimos autenticar contra Outlook SMTP: ' . $exception->getMessage(), 0, $exception);
         } catch (\Throwable $exception) {
             throw new \RuntimeException('No pudimos completar la conexión SMTP de Outlook: ' . $exception->getMessage(), 0, $exception);
         }
