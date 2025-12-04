@@ -35,7 +35,12 @@ class ImageOptimizer
                 $options['flatten'] = true;
             } elseif ($extension === 'png') {
                 $options['png_compression_level'] = 9;
-                $options['png_compression_filter'] = ImageInterface::FILTER_SINC;
+
+                // Ensure filters are integers accepted by GD; avoid passing string constants
+                // that cause bitwise operations to fail inside Imagine's option normalizer.
+                if (defined('PNG_ALL_FILTERS')) {
+                    $options['filters'] = PNG_ALL_FILTERS;
+                }
             }
 
             $image->save($path, $options);
