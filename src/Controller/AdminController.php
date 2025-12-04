@@ -3,7 +3,6 @@
 namespace App\Controller;
 
 use App\Service\SettingsProvider;
-use App\Service\OutlookMailer;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use App\Service\ContentProvider;
@@ -70,13 +69,37 @@ class AdminController extends AbstractController
             $contactEmail = trim((string) $request->request->get('contact_email'));
             $whatsappNumber = trim((string) $request->request->get('whatsapp_number'));
             $whatsappMessage = trim((string) $request->request->get('whatsapp_message'));
+            $outlookEmail = trim((string) $request->request->get('outlook_email'));
+            $outlookHost = trim((string) $request->request->get('outlook_host'));
+            $outlookPort = (int) $request->request->get('outlook_port');
+            $outlookUsername = trim((string) $request->request->get('outlook_username'));
+            $outlookPassword = (string) $request->request->get('outlook_password');
+            $outlookEncryption = trim((string) $request->request->get('outlook_encryption'));
 
             $settings
                 ->setTitle($title !== '' ? $title : null)
                 ->setMetaDescription($metaDescription !== '' ? $metaDescription : null)
                 ->setContactEmail($contactEmail !== '' ? $contactEmail : null)
                 ->setWhatsappNumber($whatsappNumber !== '' ? $whatsappNumber : null)
-                ->setWhatsappMessage($whatsappMessage !== '' ? $whatsappMessage : null);
+                ->setWhatsappMessage($whatsappMessage !== '' ? $whatsappMessage : null)
+                ->setOutlookEmail($outlookEmail !== '' ? $outlookEmail : null)
+                ->setOutlookHost($outlookHost !== '' ? $outlookHost : null)
+                ->setOutlookPort($outlookPort > 0 ? $outlookPort : null)
+                ->setOutlookUsername($outlookUsername !== '' ? $outlookUsername : ($outlookEmail !== '' ? $outlookEmail : null))
+                ->setOutlookEncryption($outlookEncryption !== '' ? $outlookEncryption : null);
+
+            if ($outlookPassword !== '') {
+                $settings->setOutlookPassword($outlookPassword);
+            } elseif ($outlookHost === '') {
+                $settings->setOutlookPassword(null);
+            }
+
+            if ($outlookHost === '' && $outlookEmail === '') {
+                $settings
+                    ->setOutlookPort(null)
+                    ->setOutlookUsername(null)
+                    ->setOutlookEncryption(null);
+            }
 
             /** @var UploadedFile|null $logo */
             $logo = $request->files->get('logo');
@@ -121,68 +144,6 @@ class AdminController extends AbstractController
             'settings' => $settings,
             'success' => $success,
         ]);
-    }
-
-    #[Route('/admin/outlook/conectar', name: 'app_admin_outlook_connect', methods: ['POST'])]
-    public function connectOutlook(Request $request, OutlookMailer $outlookMailer): Response
-    {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
-
-        if (! $outlookMailer->isClientConfigured()) {
-            $this->addFlash('error', 'Faltan OUTLOOK_CLIENT_ID u OUTLOOK_CLIENT_SECRET en las variables de entorno.');
-
-            return $this->redirectToRoute('app_admin_settings');
-        }
-
-        $state = bin2hex(random_bytes(16));
-        $request->getSession()->set('outlook_oauth_state', $state);
-
-        $authUrl = $outlookMailer->getAuthorizationUrl($state);
-        if ($authUrl === null) {
-            $this->addFlash('error', 'No se pudo generar el enlace de autorización.');
-
-            return $this->redirectToRoute('app_admin_settings');
-        }
-
-        return $this->redirect($authUrl);
-    }
-
-    #[Route('/admin/outlook/callback', name: 'app_admin_outlook_callback', methods: ['GET'])]
-    public function outlookCallback(Request $request, SettingsProvider $settingsProvider, OutlookMailer $outlookMailer): Response
-    {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
-
-        $expectedState = (string) $request->getSession()->get('outlook_oauth_state');
-        $providedState = (string) $request->query->get('state');
-        $code = (string) $request->query->get('code');
-
-        if ($expectedState === '' || $expectedState !== $providedState || $code === '') {
-            $this->addFlash('error', 'No pudimos validar la solicitud de conexión con Outlook. Intentalo nuevamente.');
-
-            return $this->redirectToRoute('app_admin_settings');
-        }
-
-        $settings = $settingsProvider->getSettings();
-        $linked = $outlookMailer->exchangeCode($settings, $code);
-
-        if ($linked) {
-            $this->addFlash('success', 'Vinculamos la cuenta de Outlook. Usaremos este correo para los envíos.');
-        } else {
-            $this->addFlash('error', 'No pudimos vincular Outlook. Revisá los permisos y volvé a intentar.');
-        }
-
-        return $this->redirectToRoute('app_admin_settings');
-    }
-
-    #[Route('/admin/outlook/desconectar', name: 'app_admin_outlook_disconnect', methods: ['POST'])]
-    public function disconnectOutlook(SettingsProvider $settingsProvider, OutlookMailer $outlookMailer): Response
-    {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
-
-        $outlookMailer->disconnect($settingsProvider->getSettings());
-        $this->addFlash('success', 'Se removió la conexión de Outlook. Usaremos el servidor definido en .env.');
-
-        return $this->redirectToRoute('app_admin_settings');
     }
 
     #[Route('/admin/mensajes', name: 'app_admin_messages', methods: ['GET'])]

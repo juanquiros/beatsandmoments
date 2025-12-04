@@ -2,8 +2,11 @@
 
 namespace App\Service;
 
+use App\Entity\SiteSettings;
+use Symfony\Component\Mailer\Mailer;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mailer\Transport;
 use Symfony\Component\Mime\Email;
 use Psr\Log\LoggerInterface;
 
@@ -12,7 +15,6 @@ class MailerGateway
     public function __construct(
         private readonly MailerInterface $mailer,
         private readonly SettingsProvider $settingsProvider,
-        private readonly OutlookMailer $outlookMailer,
         private readonly LoggerInterface $logger,
         #[Autowire(env: 'MAILER_FROM')]
         private readonly string $defaultFrom,
@@ -27,16 +29,54 @@ class MailerGateway
             $email->from($settings->getOutlookEmail() ?: $this->defaultFrom);
         }
 
-        if ($this->outlookMailer->isConfigured($settings)) {
+        $customMailer = $this->buildOutlookMailer($settings);
+
+        if ($customMailer instanceof MailerInterface) {
             try {
-                $this->outlookMailer->sendWithOutlook($settings, $email);
+                $customMailer->send($email);
 
                 return;
             } catch (\Throwable $exception) {
-                $this->logger->error('Fallo envío Outlook, se usa transporte de respaldo', ['exception' => $exception]);
+                $this->logger->error('Fallo envío Outlook configurado, se usa transporte de respaldo', ['exception' => $exception]);
             }
         }
 
         $this->mailer->send($email);
+    }
+
+    private function buildOutlookMailer(SiteSettings $settings): ?MailerInterface
+    {
+        $host = $settings->getOutlookHost();
+        $username = $settings->getOutlookUsername() ?: $settings->getOutlookEmail();
+        $password = $settings->getOutlookPassword();
+
+        if (! $host || ! $username || ! $password) {
+            return null;
+        }
+
+        $port = $settings->getOutlookPort();
+        $encryption = $settings->getOutlookEncryption() ?: 'tls';
+
+        $dsn = sprintf(
+            'smtp://%s:%s@%s%s',
+            rawurlencode($username),
+            rawurlencode($password),
+            $host,
+            $port ? ':' . $port : ''
+        );
+
+        if ($encryption && $encryption !== 'none') {
+            $dsn .= '?encryption=' . urlencode($encryption);
+        }
+
+        try {
+            $transport = Transport::fromDsn($dsn);
+
+            return new Mailer($transport);
+        } catch (\Throwable $exception) {
+            $this->logger->error('No se pudo crear el transport Outlook personalizado', ['exception' => $exception]);
+
+            return null;
+        }
     }
 }
