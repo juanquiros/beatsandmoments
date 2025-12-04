@@ -384,6 +384,10 @@ class AdminController extends AbstractController
         if ($request->isMethod('POST')) {
             $action = (string) $request->request->get('action');
 
+            if ($action === '') {
+                $errors[] = 'No se pudo procesar el formulario. Usá los botones de guardar o eliminar para enviar los cambios.';
+            }
+
             if ($action === 'add_service') {
                 $title = trim((string) $request->request->get('service_title'));
                 $description = trim((string) $request->request->get('service_description'));

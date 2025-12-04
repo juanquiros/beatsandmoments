@@ -91,6 +91,7 @@
                 <div class="pill-list stack">
                     {% for section in dynamicSections %}
                         <form method="post" enctype="multipart/form-data" class="pill pill--block">
+                            <input type="hidden" name="action" value="update_dynamic_section">
                             <input type="hidden" name="section_id" value="{{ section.id }}">
                             <div class="pill__body grid">
                                 <div class="field">
