@@ -2,20 +2,24 @@
 
 namespace App\Controller;
 
+use App\Entity\ContactMessage;
 use App\Entity\Visit;
 use App\Service\ContentProvider;
 use App\Service\SettingsProvider;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Annotation\Route;
 
 class LandingController extends AbstractController
 {
     #[Route('/', name: 'app_landing', methods: ['GET', 'POST'])]
-    public function __invoke(Request $request, EntityManagerInterface $entityManager, SettingsProvider $settingsProvider, ContentProvider $contentProvider): Response
+    public function __invoke(Request $request, EntityManagerInterface $entityManager, SettingsProvider $settingsProvider, ContentProvider $contentProvider, MailerInterface $mailer, #[Autowire(env: 'MAILER_FROM')] string $mailerFrom): Response
     {
         $settings = $settingsProvider->getSettings();
 
@@ -54,6 +58,42 @@ class LandingController extends AbstractController
             }
 
             if (!$errors) {
+                $contactMessage = (new ContactMessage())
+                    ->setName($formData['name'])
+                    ->setEmail($formData['email'])
+                    ->setEventDate($formData['eventDate'] !== '' ? $formData['eventDate'] : null)
+                    ->setMessage($formData['message'])
+                    ->setCreatedAt(new DateTimeImmutable());
+
+                $entityManager->persist($contactMessage);
+                $entityManager->flush();
+
+                $recipient = $settings->getContactEmail() ?: $mailerFrom;
+
+                if ($recipient !== '') {
+                    try {
+                        $safeMessage = nl2br(htmlspecialchars($contactMessage->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+                        $safeDate = htmlspecialchars($contactMessage->getEventDate() ?: 'No indicada', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                        $safeName = htmlspecialchars($contactMessage->getName(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                        $safeEmail = htmlspecialchars($contactMessage->getEmail(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+
+                        $email = (new Email())
+                            ->from($mailerFrom)
+                            ->to($recipient)
+                            ->subject('Nuevo mensaje de contacto - Beats and Moments')
+                            ->html(<<<HTML
+                                <p><strong>Nombre:</strong> {$safeName}</p>
+                                <p><strong>Correo:</strong> {$safeEmail}</p>
+                                <p><strong>Fecha del evento:</strong> {$safeDate}</p>
+                                <p><strong>Mensaje:</strong><br>{$safeMessage}</p>
+                            HTML);
+
+                        $mailer->send($email);
+                    } catch (\Throwable) {
+                        // Avoid breaking the UX if mail transport fails.
+                    }
+                }
+
                 $success = true;
                 $formData = [
                     'name' => '',

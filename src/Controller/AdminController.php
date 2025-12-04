@@ -6,6 +6,7 @@ use App\Service\SettingsProvider;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use App\Service\ContentProvider;
+use App\Repository\ContactMessageRepository;
 use App\Repository\VisitRepository;
 use App\Entity\EventHighlight;
 use App\Entity\ServiceItem;
@@ -65,12 +66,14 @@ class AdminController extends AbstractController
         if ($request->isMethod('POST')) {
             $title = trim((string) $request->request->get('title'));
             $metaDescription = trim((string) $request->request->get('meta_description'));
+            $contactEmail = trim((string) $request->request->get('contact_email'));
             $whatsappNumber = trim((string) $request->request->get('whatsapp_number'));
             $whatsappMessage = trim((string) $request->request->get('whatsapp_message'));
 
             $settings
                 ->setTitle($title !== '' ? $title : null)
                 ->setMetaDescription($metaDescription !== '' ? $metaDescription : null)
+                ->setContactEmail($contactEmail !== '' ? $contactEmail : null)
                 ->setWhatsappNumber($whatsappNumber !== '' ? $whatsappNumber : null)
                 ->setWhatsappMessage($whatsappMessage !== '' ? $whatsappMessage : null);
 
@@ -116,6 +119,17 @@ class AdminController extends AbstractController
         return $this->render('admin/settings.html.twig', [
             'settings' => $settings,
             'success' => $success,
+        ]);
+    }
+
+    #[Route('/admin/mensajes', name: 'app_admin_messages', methods: ['GET'])]
+    public function messages(ContactMessageRepository $contactMessageRepository, SettingsProvider $settingsProvider): Response
+    {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+
+        return $this->render('admin/messages.html.twig', [
+            'messages' => $contactMessageRepository->findBy([], ['createdAt' => 'DESC']),
+            'settings' => $settingsProvider->getSettings(),
         ]);
     }
 

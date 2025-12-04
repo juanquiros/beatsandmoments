@@ -1,0 +1,66 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mensajes de contacto | Beats and Moments{% endblock %}
+
+{% block body %}
+    <div class="page-shell admin-shell">
+        <header class="admin-header">
+            <div>
+                <p class="eyebrow">Panel</p>
+                <h1>Mensajes de contacto</h1>
+                <p class="muted">Consultas enviadas desde el formulario del sitio.</p>
+            </div>
+            <div class="admin-actions">
+                <a class="btn secondary" href="{{ path('app_admin_dashboard') }}">Volver al panel</a>
+                <form method="post" action="{{ path('app_logout') }}">
+                    <button class="btn secondary" type="submit">Cerrar sesión</button>
+                </form>
+            </div>
+        </header>
+
+        <section class="panel-card">
+            <div class="panel-card__content">
+                <h3>Destino actual</h3>
+                <p class="muted">Los mensajes se envían a <strong>{{ settings.contactEmail ?: 'Configuralo en Ajustes' }}</strong> además de guardarse aquí.</p>
+            </div>
+            <div class="panel-card__actions">
+                <a class="btn ghost" href="{{ path('app_admin_settings') }}">Editar correo</a>
+            </div>
+        </section>
+
+        <div class="panel-card">
+            <div class="panel-card__content">
+                <h3>Últimos mensajes</h3>
+                <p class="muted">Incluyen nombre, email, fecha del evento (si la indicó) y detalles enviados.</p>
+                <div class="table-wrapper">
+                    <table class="simple-table">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Nombre</th>
+                                <th>Correo</th>
+                                <th>Evento</th>
+                                <th>Mensaje</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for message in messages %}
+                                <tr>
+                                    <td>{{ message.createdAt ? message.createdAt|date('d/m/Y H:i') : '' }}</td>
+                                    <td>{{ message.name }}</td>
+                                    <td><a href="mailto:{{ message.email }}">{{ message.email }}</a></td>
+                                    <td>{{ message.eventDate ?: '—' }}</td>
+                                    <td>{{ message.message }}</td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="5" class="muted">Todavía no hay mensajes registrados.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

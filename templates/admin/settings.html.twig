@@ -33,6 +33,11 @@
                     <textarea id="meta_description" name="meta_description" rows="3" placeholder="Resumen breve para buscadores">{{ settings.metaDescription }}</textarea>
                 </div>
                 <div class="field">
+                    <label for="contact_email">Correo para recibir mensajes</label>
+                    <input type="email" id="contact_email" name="contact_email" value="{{ settings.contactEmail }}" placeholder="contacto@beatsandmoments.ar">
+                    <p class="muted">Usaremos esta casilla para enviar las consultas del formulario.</p>
+                </div>
+                <div class="field">
                     <label for="meta_image">Imagen meta (Open Graph)</label>
                     {% if settings.metaImagePath %}
                         <div class="preview">

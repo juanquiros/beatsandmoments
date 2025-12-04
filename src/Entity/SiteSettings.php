@@ -29,6 +29,9 @@ class SiteSettings
     private ?string $faviconPath = null;
 
     #[ORM\Column(length: 255, nullable: true)]
+    private ?string $contactEmail = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
     private ?string $overlayImagePath = null;
 
     #[ORM\Column(length: 50, nullable: true)]
@@ -98,6 +101,18 @@ class SiteSettings
     public function setFaviconPath(?string $faviconPath): self
     {
         $this->faviconPath = $faviconPath;
+
+        return $this;
+    }
+
+    public function getContactEmail(): ?string
+    {
+        return $this->contactEmail;
+    }
+
+    public function setContactEmail(?string $contactEmail): self
+    {
+        $this->contactEmail = $contactEmail;
 
         return $this;
     }
