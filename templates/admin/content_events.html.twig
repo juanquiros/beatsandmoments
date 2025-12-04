@@ -1,0 +1,87 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Eventos y coberturas | Beats and Moments{% endblock %}
+
+{% block body %}
+    <div class="page-shell admin-shell">
+        <header class="admin-header">
+            <div>
+                <p class="eyebrow">Contenido</p>
+                <h1>Eventos y coberturas</h1>
+                <p class="muted">Configurá eventos producidos y zonas de cobertura.</p>
+            </div>
+            <div class="admin-actions">
+                <a class="btn ghost" href="{{ path('app_admin_content') }}">Volver a contenidos</a>
+                <a class="btn secondary" href="{{ path('app_admin_dashboard') }}">Panel</a>
+                <form method="post" action="{{ path('app_logout') }}">
+                    <button class="btn secondary" type="submit">Cerrar sesión</button>
+                </form>
+            </div>
+        </header>
+
+        {% for flash in app.flashes('success') %}
+            <div class="alert success">{{ flash }}</div>
+        {% endfor %}
+        {% for flashErrors in app.flashes('error_list') %}
+            <div class="alert error">
+                <ul>
+                    {% for error in flashErrors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endfor %}
+        {% for flash in app.flashes('error') %}
+            <div class="alert error">{{ flash }}</div>
+        {% endfor %}
+
+        <section class="panel-card form-panel">
+            <div class="panel-card__content">
+                <div class="panel-header">
+                    <div>
+                        <p class="eyebrow">Eventos y coberturas</p>
+                        <h3>Dónde sonamos</h3>
+                    </div>
+                    <div class="muted">Configura los eventos producidos y las zonas de cobertura.</div>
+                </div>
+                <div class="pill-list">
+                    {% for event in events %}
+                        <form method="post" class="pill">
+                            <input type="hidden" name="action" value="delete_event">
+                            <input type="hidden" name="event_id" value="{{ event.id }}">
+                            <div class="pill__body">
+                                <strong>{{ event.name }}</strong>
+                                <small>{{ event.detail }}</small>
+                                {% if event.location %}
+                                    <small class="muted">{{ event.location }}</small>
+                                {% endif %}
+                            </div>
+                            <button type="submit" class="pill__delete" aria-label="Eliminar evento">×</button>
+                        </form>
+                    {% else %}
+                        <p class="muted">No hay eventos cargados aún.</p>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="panel-divider"></div>
+            <form method="post" class="form-grid">
+                <input type="hidden" name="action" value="add_event">
+                <div class="field">
+                    <label for="event_name">Nombre del evento</label>
+                    <input id="event_name" name="event_name" type="text" placeholder="Casamientos y fiestas sociales" required>
+                </div>
+                <div class="field">
+                    <label for="event_detail">Descripción</label>
+                    <textarea id="event_detail" name="event_detail" rows="2" placeholder="Recepción cálida, baile sin cortes..." required></textarea>
+                </div>
+                <div class="field">
+                    <label for="event_location">Lugar o cobertura</label>
+                    <input id="event_location" name="event_location" type="text" placeholder="Buenos Aires / AMBA">
+                </div>
+                <div class="panel-card__actions">
+                    <button class="btn primary" type="submit">Agregar evento</button>
+                </div>
+            </form>
+        </section>
+    </div>
+{% endblock %}

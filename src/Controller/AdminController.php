@@ -373,31 +373,30 @@ class AdminController extends AbstractController
         ]);
     }
 
-    #[Route('/admin/contenido', name: 'app_admin_content', methods: ['GET', 'POST'])]
-    public function content(
+    #[Route('/admin/contenido', name: 'app_admin_content', methods: ['GET'])]
+    public function content(SettingsProvider $settingsProvider): Response
+    {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+
+        return $this->render('admin/content_hub.html.twig', [
+            'settings' => $settingsProvider->getSettings(),
+        ]);
+    }
+
+    #[Route('/admin/contenido/servicios', name: 'app_admin_content_services', methods: ['GET', 'POST'])]
+    public function contentServices(
         Request $request,
         ContentProvider $contentProvider,
         EntityManagerInterface $entityManager,
-        ImageOptimizer $imageOptimizer,
         SettingsProvider $settingsProvider,
-        #[Autowire('%kernel.project_dir%')] string $projectDir,
     ): Response {
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
         $message = null;
         $errors = [];
 
-        $filesystem = new Filesystem();
-        $uploadsDir = $projectDir . '/public/uploads';
-        $filesystem->mkdir($uploadsDir);
-
         if ($request->isMethod('POST')) {
-            $rawAction = $request->request->all('action');
-            $action = is_array($rawAction) ? (string) end($rawAction) : (string) $rawAction;
-
-            if ($action === '') {
-                $errors[] = 'No se pudo procesar el formulario. Usá los botones de guardar o eliminar para enviar los cambios.';
-            }
+            $action = (string) $request->request->get('action');
 
             if ($action === 'add_service') {
                 $title = trim((string) $request->request->get('service_title'));
@@ -431,6 +430,38 @@ class AdminController extends AbstractController
                 }
             }
 
+            if ($message) {
+                $this->addFlash('success', $message);
+            }
+
+            if (!empty($errors)) {
+                $this->addFlash('error_list', $errors);
+            }
+
+            return $this->redirectToRoute('app_admin_content_services');
+        }
+
+        return $this->render('admin/content_services.html.twig', [
+            'services' => $contentProvider->getServices(),
+            'settings' => $settingsProvider->getSettings(),
+        ]);
+    }
+
+    #[Route('/admin/contenido/testimonios', name: 'app_admin_content_testimonials', methods: ['GET', 'POST'])]
+    public function contentTestimonials(
+        Request $request,
+        ContentProvider $contentProvider,
+        EntityManagerInterface $entityManager,
+        SettingsProvider $settingsProvider,
+    ): Response {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+
+        $message = null;
+        $errors = [];
+
+        if ($request->isMethod('POST')) {
+            $action = (string) $request->request->get('action');
+
             if ($action === 'add_testimonial') {
                 $name = trim((string) $request->request->get('testimonial_name'));
                 $quote = trim((string) $request->request->get('testimonial_quote'));
@@ -460,6 +491,38 @@ class AdminController extends AbstractController
                     $message = 'Testimonio eliminado.';
                 }
             }
+
+            if ($message) {
+                $this->addFlash('success', $message);
+            }
+
+            if (!empty($errors)) {
+                $this->addFlash('error_list', $errors);
+            }
+
+            return $this->redirectToRoute('app_admin_content_testimonials');
+        }
+
+        return $this->render('admin/content_testimonials.html.twig', [
+            'testimonials' => $contentProvider->getTestimonials(),
+            'settings' => $settingsProvider->getSettings(),
+        ]);
+    }
+
+    #[Route('/admin/contenido/eventos', name: 'app_admin_content_events', methods: ['GET', 'POST'])]
+    public function contentEvents(
+        Request $request,
+        ContentProvider $contentProvider,
+        EntityManagerInterface $entityManager,
+        SettingsProvider $settingsProvider,
+    ): Response {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+
+        $message = null;
+        $errors = [];
+
+        if ($request->isMethod('POST')) {
+            $action = (string) $request->request->get('action');
 
             if ($action === 'add_event') {
                 $name = trim((string) $request->request->get('event_name'));
@@ -492,6 +555,44 @@ class AdminController extends AbstractController
                     $message = 'Evento eliminado.';
                 }
             }
+
+            if ($message) {
+                $this->addFlash('success', $message);
+            }
+
+            if (!empty($errors)) {
+                $this->addFlash('error_list', $errors);
+            }
+
+            return $this->redirectToRoute('app_admin_content_events');
+        }
+
+        return $this->render('admin/content_events.html.twig', [
+            'events' => $contentProvider->getEvents(),
+            'settings' => $settingsProvider->getSettings(),
+        ]);
+    }
+
+    #[Route('/admin/contenido/secciones', name: 'app_admin_content_dynamic_sections', methods: ['GET', 'POST'])]
+    public function contentDynamicSections(
+        Request $request,
+        ContentProvider $contentProvider,
+        EntityManagerInterface $entityManager,
+        ImageOptimizer $imageOptimizer,
+        SettingsProvider $settingsProvider,
+        #[Autowire('%kernel.project_dir%')] string $projectDir,
+    ): Response {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+
+        $message = null;
+        $errors = [];
+
+        $filesystem = new Filesystem();
+        $uploadsDir = $projectDir . '/public/uploads';
+        $filesystem->mkdir($uploadsDir);
+
+        if ($request->isMethod('POST')) {
+            $action = (string) $request->request->get('action');
 
             if ($action === 'add_dynamic_section') {
                 $title = trim((string) $request->request->get('section_title'));
@@ -579,6 +680,7 @@ class AdminController extends AbstractController
                     $message = 'Sección eliminada.';
                 }
             }
+
             if ($message) {
                 $this->addFlash('success', $message);
             }
@@ -587,17 +689,12 @@ class AdminController extends AbstractController
                 $this->addFlash('error_list', $errors);
             }
 
-            return $this->redirectToRoute('app_admin_content');
+            return $this->redirectToRoute('app_admin_content_dynamic_sections');
         }
 
-        return $this->render('admin/content.html.twig', [
-            'services' => $contentProvider->getServices(),
-            'testimonials' => $contentProvider->getTestimonials(),
-            'events' => $contentProvider->getEvents(),
+        return $this->render('admin/content_dynamic_sections.html.twig', [
             'dynamicSections' => $contentProvider->getDynamicSections(),
             'settings' => $settingsProvider->getSettings(),
-            'message' => $message,
-            'errors' => $errors,
         ]);
     }
 }

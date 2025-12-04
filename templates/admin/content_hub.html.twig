@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Contenido del sitio | Beats and Moments{% endblock %}
+
+{% block body %}
+    <div class="page-shell admin-shell">
+        <header class="admin-header">
+            <div>
+                <p class="eyebrow">Panel</p>
+                <h1>Contenido del sitio</h1>
+                <p class="muted">Elegí qué bloque querés editar.</p>
+            </div>
+            <div class="admin-actions">
+                <a class="btn ghost" href="{{ path('app_admin_dashboard') }}">Volver al panel</a>
+                <a class="btn secondary" href="{{ path('app_admin_settings') }}">Configurar sitio</a>
+                <form method="post" action="{{ path('app_logout') }}">
+                    <button class="btn secondary" type="submit">Cerrar sesión</button>
+                </form>
+            </div>
+        </header>
+
+        <div class="card-grid">
+            <article class="panel-card">
+                <div class="panel-card__content">
+                    <p class="eyebrow">Servicios</p>
+                    <h3>Lo que ofrecemos</h3>
+                    <p class="muted">Gestioná títulos, descripciones e íconos.</p>
+                </div>
+                <div class="panel-card__actions">
+                    <a class="btn primary" href="{{ path('app_admin_content_services') }}">Abrir</a>
+                </div>
+            </article>
+
+            <article class="panel-card">
+                <div class="panel-card__content">
+                    <p class="eyebrow">Secciones dinámicas</p>
+                    <h3>Bloques personalizados</h3>
+                    <p class="muted">Agregá o editá bloques con imagen y posición.</p>
+                </div>
+                <div class="panel-card__actions">
+                    <a class="btn primary" href="{{ path('app_admin_content_dynamic_sections') }}">Abrir</a>
+                </div>
+            </article>
+
+            <article class="panel-card">
+                <div class="panel-card__content">
+                    <p class="eyebrow">Testimonios</p>
+                    <h3>Voces de clientes</h3>
+                    <p class="muted">Administrá citas y su orden.</p>
+                </div>
+                <div class="panel-card__actions">
+                    <a class="btn primary" href="{{ path('app_admin_content_testimonials') }}">Abrir</a>
+                </div>
+            </article>
+
+            <article class="panel-card">
+                <div class="panel-card__content">
+                    <p class="eyebrow">Eventos y coberturas</p>
+                    <h3>Dónde sonamos</h3>
+                    <p class="muted">Configurá eventos y ubicaciones.</p>
+                </div>
+                <div class="panel-card__actions">
+                    <a class="btn primary" href="{{ path('app_admin_content_events') }}">Abrir</a>
+                </div>
+            </article>
+        </div>
+    </div>
+{% endblock %}

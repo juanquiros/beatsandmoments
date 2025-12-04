@@ -48,5 +48,21 @@
                 <a class="btn primary" href="{{ path('app_admin_visits') }}">Abrir detalle</a>
             </div>
         </section>
+
+        <section class="panel-card">
+            <div class="panel-card__content">
+                <h3>Contenido del sitio</h3>
+                <p class="muted">Accesos directos para editar bloques de la landing.</p>
+                <div class="quick-actions">
+                    <a class="btn secondary" href="{{ path('app_admin_content_services') }}">Servicios</a>
+                    <a class="btn secondary" href="{{ path('app_admin_content_dynamic_sections') }}">Secciones dinámicas</a>
+                    <a class="btn secondary" href="{{ path('app_admin_content_testimonials') }}">Testimonios</a>
+                    <a class="btn secondary" href="{{ path('app_admin_content_events') }}">Eventos</a>
+                </div>
+            </div>
+            <div class="panel-card__actions">
+                <a class="btn primary" href="{{ path('app_admin_content') }}">Ver todo</a>
+            </div>
+        </section>
     </div>
 {% endblock %}
