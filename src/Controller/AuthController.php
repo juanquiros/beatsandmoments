@@ -6,6 +6,7 @@ use App\Entity\User;
 use App\Repository\UserRepository;
 use DateInterval;
 use DateTimeImmutable;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Mailer\MailerInterface;
@@ -19,6 +20,12 @@ use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 
 class AuthController extends AbstractController
 {
+    public function __construct(
+        #[Autowire(env: 'MAILER_FROM')]
+        private readonly string $mailerFrom,
+    ) {
+    }
+
     #[Route('/admin/login', name: 'app_login', methods: ['GET', 'POST'])]
     public function login(AuthenticationUtils $authenticationUtils): Response
     {
@@ -62,7 +69,7 @@ class AuthController extends AbstractController
                     $resetLink = $this->generateUrl('app_reset_password', ['token' => $token], UrlGeneratorInterface::ABSOLUTE_URL);
 
                     $email = (new Email())
-                        ->from('no-reply@beatsandmoments.ar')
+                        ->from($this->mailerFrom)
                         ->to($user->getEmail())
                         ->subject('Restablecer contraseña - Beats and Moments')
                         ->html(<<<HTML
