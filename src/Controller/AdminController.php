@@ -145,7 +145,7 @@ class AdminController extends AbstractController
 
         $scopes = [
             'offline_access',
-            'https://outlook.office.com/SMTP.Send',
+            'https://graph.microsoft.com/Mail.Send',
             'email',
             'openid',
             'profile',
@@ -215,14 +215,14 @@ class AdminController extends AbstractController
             $tokenResponse = $httpClient->request('POST', sprintf('https://login.microsoftonline.com/%s/oauth2/v2.0/token', $tenantId), [
                 'body' => [
                     'client_id' => $clientId,
-                    'client_secret' => $clientSecret,
-                    'grant_type' => 'authorization_code',
-                    'code' => $code,
-                    'redirect_uri' => $redirectUri,
-                    'scope' => 'offline_access https://outlook.office.com/SMTP.Send email openid profile',
-                    'code_verifier' => $codeVerifier,
-                ],
-            ]);
+                'client_secret' => $clientSecret,
+                'grant_type' => 'authorization_code',
+                'code' => $code,
+                'redirect_uri' => $redirectUri,
+                'scope' => 'offline_access https://graph.microsoft.com/Mail.Send email openid profile',
+                'code_verifier' => $codeVerifier,
+            ],
+        ]);
 
             $data = $tokenResponse->toArray(false);
 

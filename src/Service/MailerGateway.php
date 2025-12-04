@@ -3,10 +3,8 @@
 namespace App\Service;
 
 use App\Entity\SiteSettings;
-use Symfony\Component\Mailer\Mailer;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mailer\MailerInterface;
-use Symfony\Component\Mailer\Transport;
 use Symfony\Component\Mime\Email;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Psr\Log\LoggerInterface;
@@ -39,16 +37,12 @@ class MailerGateway
             $email->from($settings->getOutlookEmail() ?: $this->defaultFrom);
         }
 
-        $customMailer = $this->buildOutlookMailer($settings);
-
-        if ($customMailer instanceof MailerInterface) {
-            try {
-                $customMailer->send($email);
-
+        try {
+            if ($this->sendWithOutlookGraph($email, $settings)) {
                 return;
-            } catch (\Throwable $exception) {
-                $this->logger->error('Fallo envío Outlook configurado, se usa transporte de respaldo', ['exception' => $exception]);
             }
+        } catch (\Throwable $exception) {
+            $this->logger->error('Fallo envío Outlook configurado, se usa transporte de respaldo', ['exception' => $exception]);
         }
 
         $this->mailer->send($email);
@@ -58,12 +52,6 @@ class MailerGateway
     {
         $settings = $this->settingsProvider->getSettings();
 
-        $customMailer = $this->buildOutlookMailer($settings);
-
-        if (! $customMailer instanceof MailerInterface) {
-            throw new \RuntimeException('No hay una cuenta de Outlook vinculada para probar.');
-        }
-
         $from = $settings->getOutlookEmail() ?: $this->defaultFrom;
         $to = $from;
 
@@ -71,43 +59,79 @@ class MailerGateway
             ->from($from)
             ->to($to)
             ->subject('Prueba de conexión de Outlook')
-            ->text('Este es un correo de prueba para confirmar la configuración SMTP de Outlook.');
+            ->text('Este es un correo de prueba para confirmar el envío con Microsoft Graph.');
 
         try {
-            $customMailer->send($email);
-        } catch (\Symfony\Component\Mailer\Exception\TransportExceptionInterface $exception) {
-            $message = strtolower($exception->getMessage());
+            if ($this->sendWithOutlookGraph($email, $settings)) {
+                return;
+            }
 
-            throw new \RuntimeException('No pudimos autenticar contra Outlook con OAuth: ' . $exception->getMessage(), 0, $exception);
+            throw new \RuntimeException('No hay una cuenta de Outlook vinculada para probar.');
         } catch (\Throwable $exception) {
-            throw new \RuntimeException('No pudimos completar la conexión SMTP de Outlook: ' . $exception->getMessage(), 0, $exception);
+            throw new \RuntimeException('No pudimos autenticar contra Outlook con OAuth: ' . $exception->getMessage(), 0, $exception);
         }
     }
 
-    private function buildOutlookMailer(SiteSettings $settings): ?MailerInterface
+    private function sendWithOutlookGraph(Email $email, SiteSettings $settings): bool
     {
-        $email = $settings->getOutlookEmail();
+        $fromAddress = $settings->getOutlookEmail();
         $accessToken = $this->getValidAccessToken($settings);
 
-        if (! $email || ! $accessToken) {
-            return null;
+        if (! $fromAddress || ! $accessToken) {
+            return false;
         }
 
         try {
-            $dsn = sprintf(
-                'smtp://%s@smtp.office365.com:587?encryption=tls&auth_mode=xoauth2&access_token=%s',
-                rawurlencode($email),
-                rawurlencode($accessToken)
-            );
+            $contentType = $email->getHtmlBody() ? 'HTML' : 'Text';
+            $body = $email->getHtmlBody() ?: ($email->getTextBody() ?? '');
 
-            $transport = Transport::fromDsn($dsn);
+            $payload = [
+                'message' => [
+                    'subject' => $email->getSubject() ?? '',
+                    'body' => [
+                        'contentType' => $contentType,
+                        'content' => $body,
+                    ],
+                    'toRecipients' => $this->mapAddresses($email->getTo()),
+                    'ccRecipients' => $this->mapAddresses($email->getCc()),
+                    'bccRecipients' => $this->mapAddresses($email->getBcc()),
+                    'replyTo' => $this->mapAddresses($email->getReplyTo()),
+                    'from' => [
+                        'emailAddress' => ['address' => $fromAddress],
+                    ],
+                ],
+                'saveToSentItems' => false,
+            ];
 
-            return new Mailer($transport);
+            $response = $this->httpClient->request('POST', 'https://graph.microsoft.com/v1.0/me/sendMail', [
+                'headers' => [
+                    'Authorization' => 'Bearer ' . $accessToken,
+                    'Content-Type' => 'application/json',
+                ],
+                'json' => $payload,
+            ]);
+
+            if ($response->getStatusCode() >= 300) {
+                $data = $response->toArray(false);
+                $message = $data['error']['message'] ?? 'Error desconocido enviando con Outlook';
+
+                throw new \RuntimeException($message);
+            }
+
+            return true;
         } catch (\Throwable $exception) {
-            $this->logger->error('No se pudo crear el transport Outlook personalizado', ['exception' => $exception]);
+            $this->logger->error('No se pudo enviar con Outlook via Graph', ['exception' => $exception]);
 
-            return null;
+            return false;
         }
+    }
+
+    /**
+     * @param array<int, \Symfony\Component\Mime\Address> $addresses
+     */
+    private function mapAddresses(array $addresses): array
+    {
+        return array_map(static fn ($address) => ['emailAddress' => ['address' => $address->getAddress(), 'name' => $address->getName()]], $addresses);
     }
 
     private function getValidAccessToken(SiteSettings $settings): ?string
@@ -134,7 +158,7 @@ class MailerGateway
                     'client_secret' => $this->outlookClientSecret,
                     'grant_type' => 'refresh_token',
                     'refresh_token' => $refreshToken,
-                    'scope' => 'offline_access https://outlook.office.com/SMTP.Send email openid profile',
+                    'scope' => 'offline_access https://graph.microsoft.com/Mail.Send email openid profile',
                 ],
             ]);
 
