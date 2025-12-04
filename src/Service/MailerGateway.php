@@ -63,7 +63,13 @@ class MailerGateway
             ->subject('Prueba de conexión de Outlook')
             ->text('Este es un correo de prueba para confirmar la configuración SMTP de Outlook.');
 
-        $customMailer->send($email);
+        try {
+            $customMailer->send($email);
+        } catch (\Symfony\Component\Mailer\Exception\TransportExceptionInterface $exception) {
+            throw new \RuntimeException('El servidor rechazó el inicio de sesión SMTP de Outlook. Verificá usuario, contraseña y cifrado.', 0, $exception);
+        } catch (\Throwable $exception) {
+            throw new \RuntimeException('No pudimos completar la conexión SMTP de Outlook: ' . $exception->getMessage(), 0, $exception);
+        }
     }
 
     private function buildOutlookMailer(SiteSettings $settings): ?MailerInterface

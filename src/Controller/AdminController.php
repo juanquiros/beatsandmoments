@@ -154,9 +154,9 @@ class AdminController extends AbstractController
 
         try {
             $mailerGateway->sendOutlookTestEmail();
-            $this->addFlash('success', 'Enviamos un correo de prueba con la configuración de Outlook. Revisá tu bandeja de entrada.');
+            $this->addFlash('success', 'La conexión SMTP de Outlook es correcta y aceptó el inicio de sesión. Revisá tu bandeja de entrada para el correo de prueba.');
         } catch (\Throwable $exception) {
-            $this->addFlash('error', 'No pudimos enviar el correo de prueba. Verificá los datos de Outlook y guardá antes de probar de nuevo.');
+            $this->addFlash('error', $exception->getMessage() ?: 'No pudimos enviar el correo de prueba. Verificá los datos de Outlook y guardá antes de probar de nuevo.');
         }
 
         return $this->redirectToRoute('app_admin_settings');
