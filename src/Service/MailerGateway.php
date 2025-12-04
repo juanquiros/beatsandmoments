@@ -126,7 +126,9 @@ class MailerGateway
         }
 
         try {
-            $response = $this->httpClient->request('POST', sprintf('https://login.microsoftonline.com/%s/oauth2/v2.0/token', $this->outlookTenant), [
+            $tenant = $this->outlookTenant ?: 'consumers';
+
+            $response = $this->httpClient->request('POST', sprintf('https://login.microsoftonline.com/%s/oauth2/v2.0/token', $tenant), [
                 'body' => [
                     'client_id' => $this->outlookClientId,
                     'client_secret' => $this->outlookClientSecret,

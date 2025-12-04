@@ -133,6 +133,8 @@ class AdminController extends AbstractController
     ): Response {
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
+        $tenantId = $tenantId ?: 'consumers';
+
         $redirectUri = $urlGenerator->generate('app_admin_settings_outlook_callback', [], UrlGeneratorInterface::ABSOLUTE_URL);
         $state = bin2hex(random_bytes(16));
         $request->getSession()->set('outlook_oauth_state', $state);
@@ -190,6 +192,7 @@ class AdminController extends AbstractController
             return $this->redirectToRoute('app_admin_settings');
         }
 
+        $tenantId = $tenantId ?: 'consumers';
         $redirectUri = $this->generateUrl('app_admin_settings_outlook_callback', [], UrlGeneratorInterface::ABSOLUTE_URL);
 
         try {
@@ -234,7 +237,13 @@ class AdminController extends AbstractController
 
             $this->addFlash('success', 'Cuenta de Outlook vinculada correctamente.');
         } catch (\Throwable $exception) {
-            $this->addFlash('error', 'No pudimos vincular Outlook: ' . $exception->getMessage());
+            $message = 'No pudimos vincular Outlook: ' . $exception->getMessage();
+
+            if (str_contains($exception->getMessage(), 'AADSTS9002346')) {
+                $message .= ' Usá "consumers" como OUTLOOK_TENANT_ID para cuentas personales de Microsoft.';
+            }
+
+            $this->addFlash('error', $message);
         }
 
         return $this->redirectToRoute('app_admin_settings');
