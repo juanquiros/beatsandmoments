@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Repository\SiteSettingsRepository;
 use Doctrine\ORM\Mapping as ORM;
+use DateTimeImmutable;
 
 #[ORM\Entity(repositoryClass: SiteSettingsRepository::class)]
 class SiteSettings
@@ -39,6 +40,18 @@ class SiteSettings
 
     #[ORM\Column(type: 'text', nullable: true)]
     private ?string $whatsappMessage = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $outlookEmail = null;
+
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $outlookAccessToken = null;
+
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $outlookRefreshToken = null;
+
+    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    private ?DateTimeImmutable $outlookExpiresAt = null;
 
     public function getId(): ?int
     {
@@ -149,6 +162,54 @@ class SiteSettings
     public function setWhatsappMessage(?string $whatsappMessage): self
     {
         $this->whatsappMessage = $whatsappMessage;
+
+        return $this;
+    }
+
+    public function getOutlookEmail(): ?string
+    {
+        return $this->outlookEmail;
+    }
+
+    public function setOutlookEmail(?string $outlookEmail): self
+    {
+        $this->outlookEmail = $outlookEmail;
+
+        return $this;
+    }
+
+    public function getOutlookAccessToken(): ?string
+    {
+        return $this->outlookAccessToken;
+    }
+
+    public function setOutlookAccessToken(?string $outlookAccessToken): self
+    {
+        $this->outlookAccessToken = $outlookAccessToken;
+
+        return $this;
+    }
+
+    public function getOutlookRefreshToken(): ?string
+    {
+        return $this->outlookRefreshToken;
+    }
+
+    public function setOutlookRefreshToken(?string $outlookRefreshToken): self
+    {
+        $this->outlookRefreshToken = $outlookRefreshToken;
+
+        return $this;
+    }
+
+    public function getOutlookExpiresAt(): ?DateTimeImmutable
+    {
+        return $this->outlookExpiresAt;
+    }
+
+    public function setOutlookExpiresAt(?DateTimeImmutable $outlookExpiresAt): self
+    {
+        $this->outlookExpiresAt = $outlookExpiresAt;
 
         return $this;
     }

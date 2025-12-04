@@ -12,14 +12,14 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Mailer\MailerInterface;
+use App\Service\MailerGateway;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Annotation\Route;
 
 class LandingController extends AbstractController
 {
     #[Route('/', name: 'app_landing', methods: ['GET', 'POST'])]
-    public function __invoke(Request $request, EntityManagerInterface $entityManager, SettingsProvider $settingsProvider, ContentProvider $contentProvider, MailerInterface $mailer, #[Autowire(env: 'MAILER_FROM')] string $mailerFrom): Response
+    public function __invoke(Request $request, EntityManagerInterface $entityManager, SettingsProvider $settingsProvider, ContentProvider $contentProvider, MailerGateway $mailerGateway, #[Autowire(env: 'MAILER_FROM')] string $mailerFrom): Response
     {
         $settings = $settingsProvider->getSettings();
 
@@ -69,6 +69,7 @@ class LandingController extends AbstractController
                 $entityManager->flush();
 
                 $recipient = $settings->getContactEmail() ?: $mailerFrom;
+                $fromAddress = $settings->getOutlookEmail() ?: $mailerFrom;
 
                 if ($recipient !== '') {
                     try {
@@ -78,7 +79,7 @@ class LandingController extends AbstractController
                         $safeEmail = htmlspecialchars($contactMessage->getEmail(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
                         $email = (new Email())
-                            ->from($mailerFrom)
+                            ->from($fromAddress)
                             ->to($recipient)
                             ->subject('Nuevo mensaje de contacto - Beats and Moments')
                             ->html(<<<HTML
@@ -88,7 +89,7 @@ class LandingController extends AbstractController
                                 <p><strong>Mensaje:</strong><br>{$safeMessage}</p>
                             HTML);
 
-                        $mailer->send($email);
+                        $mailerGateway->send($email);
                     } catch (\Throwable) {
                         // Avoid breaking the UX if mail transport fails.
                     }

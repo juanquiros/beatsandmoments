@@ -4,13 +4,13 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Repository\UserRepository;
+use App\Service\MailerGateway;
 use App\Service\SettingsProvider;
 use DateInterval;
 use DateTimeImmutable;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -52,7 +52,7 @@ class AuthController extends AbstractController
         Request $request,
         UserRepository $userRepository,
         EntityManagerInterface $entityManager,
-        MailerInterface $mailer,
+        MailerGateway $mailerGateway,
         SettingsProvider $settingsProvider,
     ): Response
     {
@@ -71,8 +71,10 @@ class AuthController extends AbstractController
 
                     $resetLink = $this->generateUrl('app_reset_password', ['token' => $token], UrlGeneratorInterface::ABSOLUTE_URL);
 
+                    $fromAddress = $settingsProvider->getSettings()->getOutlookEmail() ?: $this->mailerFrom;
+
                     $email = (new Email())
-                        ->from($this->mailerFrom)
+                        ->from($fromAddress)
                         ->to($user->getEmail())
                         ->subject('Restablecer contraseña - Beats and Moments')
                         ->html(<<<HTML
@@ -83,7 +85,7 @@ class AuthController extends AbstractController
                             <p>Si no hiciste esta solicitud, podés ignorar este correo.</p>
                         HTML);
 
-                    $mailer->send($email);
+                    $mailerGateway->send($email);
 
                     $this->addFlash('success', 'Generamos un enlace para restablecer tu contraseña y lo enviamos por email. Usá el token provisto para continuar.');
                     $this->addFlash('token', $token);

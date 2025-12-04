@@ -22,6 +22,42 @@
             <div class="alert success">Guardamos la configuración correctamente.</div>
         {% endif %}
 
+        {% for message in app.flashes('error') %}
+            <div class="alert error">{{ message }}</div>
+        {% endfor %}
+
+        {% for message in app.flashes('success') %}
+            <div class="alert success">{{ message }}</div>
+        {% endfor %}
+
+        <div class="panel-card form-panel">
+            <div class="form-grid">
+                <div class="field">
+                    <p class="eyebrow">Correo transaccional</p>
+                    <h3>Outlook con OAuth2</h3>
+                    <p class="muted">Vinculá una cuenta Outlook para enviar correos del formulario de contacto y recuperación de contraseña. Si no está vinculada, usaremos el servidor definido en <code>.env</code>.</p>
+                    <p class="muted"><strong>Estado:</strong>
+                        {% if settings.outlookEmail %}
+                            Conectado como <strong>{{ settings.outlookEmail }}</strong>.
+                        {% else %}
+                            Sin conexión, usando MAILER_DSN.
+                        {% endif %}
+                    </p>
+                    <div class="admin-actions" style="margin-top: 0.5rem; gap: 0.5rem;">
+                        {% if settings.outlookEmail %}
+                            <form method="post" action="{{ path('app_admin_outlook_disconnect') }}">
+                                <button class="btn ghost" type="submit">Desconectar Outlook</button>
+                            </form>
+                        {% else %}
+                            <form method="post" action="{{ path('app_admin_outlook_connect') }}">
+                                <button class="btn primary" type="submit">Conectar con Outlook</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <form class="panel-card form-panel" method="post" enctype="multipart/form-data">
             <div class="form-grid">
                 <div class="field">
