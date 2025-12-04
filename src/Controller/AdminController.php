@@ -242,14 +242,23 @@ class AdminController extends AbstractController
             $refreshToken = isset($data['refresh_token']) ? (string) $data['refresh_token'] : null;
             $expiresIn = isset($data['expires_in']) ? (int) $data['expires_in'] : 3600;
 
-            $profileResponse = $httpClient->request('GET', 'https://graph.microsoft.com/v1.0/me', [
-                'headers' => [
-                    'Authorization' => 'Bearer ' . $accessToken,
-                ],
-            ]);
+            $profileEmail = null;
 
-            $profile = $profileResponse->toArray(false);
-            $email = $profile['mail'] ?? $profile['userPrincipalName'] ?? null;
+            try {
+                $profileResponse = $httpClient->request('GET', 'https://graph.microsoft.com/v1.0/me', [
+                    'headers' => [
+                        'Authorization' => 'Bearer ' . $accessToken,
+                    ],
+                ]);
+
+                $profile = $profileResponse->toArray(false);
+                $profileEmail = $profile['mail'] ?? $profile['userPrincipalName'] ?? null;
+            } catch (\Throwable $exception) {
+                // Ignore profile fetch failures and fall back to ID token parsing below.
+                $this->addFlash('warning', 'No pudimos obtener el perfil de Outlook, intentando derivar el correo desde el token');
+            }
+
+            $email = $profileEmail ?: $this->extractEmailFromIdToken($data['id_token'] ?? null);
 
             $settings = $settingsProvider->getSettings();
             $settings
@@ -282,6 +291,29 @@ class AdminController extends AbstractController
     private function generateCodeVerifier(): string
     {
         return $this->base64UrlEncode(random_bytes(64));
+    }
+
+    private function extractEmailFromIdToken(?string $idToken): ?string
+    {
+        if (!$idToken) {
+            return null;
+        }
+
+        $parts = explode('.', $idToken);
+        if (count($parts) < 2) {
+            return null;
+        }
+
+        $payload = json_decode(base64_decode(strtr($parts[1], '-_', '+/')), true);
+
+        if (!is_array($payload)) {
+            return null;
+        }
+
+        return $payload['preferred_username']
+            ?? $payload['email']
+            ?? $payload['upn']
+            ?? null;
     }
 
     #[Route('/admin/settings/outlook/disconnect', name: 'app_admin_settings_outlook_disconnect', methods: ['POST'])]
