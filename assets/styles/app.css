@@ -46,6 +46,63 @@ body {
         var(--bg);
     color: var(--text);
     line-height: 1.6;
+    overflow-x: hidden;
+}
+
+.dynamic-lights {
+    position: fixed;
+    inset: -10%;
+    pointer-events: none;
+    filter: blur(90px);
+    opacity: 0.45;
+    mix-blend-mode: screen;
+    z-index: 0;
+}
+
+.dynamic-lights .light {
+    position: absolute;
+    width: 42vw;
+    max-width: 520px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    opacity: 0.9;
+    background: radial-gradient(circle, rgba(100, 214, 255, 0.9), rgba(100, 214, 255, 0));
+    animation: float-light 22s ease-in-out infinite alternate;
+}
+
+.dynamic-lights .light.cyan {
+    top: 8%;
+    left: 6%;
+    background: radial-gradient(circle, rgba(100, 214, 255, 0.85), rgba(100, 214, 255, 0));
+    animation-duration: 20s;
+}
+
+.dynamic-lights .light.magenta {
+    top: 18%;
+    right: 2%;
+    background: radial-gradient(circle, rgba(255, 98, 195, 0.7), rgba(255, 98, 195, 0));
+    animation-duration: 24s;
+    animation-delay: -3s;
+}
+
+.dynamic-lights .light.purple {
+    bottom: 6%;
+    left: 24%;
+    background: radial-gradient(circle, rgba(148, 107, 255, 0.7), rgba(148, 107, 255, 0));
+    animation-duration: 26s;
+    animation-delay: -6s;
+}
+
+@keyframes float-light {
+    0% {
+        transform: translate3d(-6%, -4%, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(8%, 10%, 0) scale(1.08);
+    }
+    100% {
+        transform: translate3d(-10%, 14%, 0) scale(0.96);
+    }
 }
 
 a {

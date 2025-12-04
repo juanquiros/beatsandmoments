@@ -5,6 +5,11 @@
 {% block body %}
 {% set whatsappUrl = settings.whatsappNumber ? 'https://wa.me/' ~ settings.whatsappNumber ~ (settings.whatsappMessage ? '?text=' ~ settings.whatsappMessage|url_encode : '') : 'https://wa.me/' %}
 {% set overlayStyle = settings.overlayImagePath ? 'background-image: url(' ~ asset(settings.overlayImagePath) ~ ');' : '' %}
+<div class="dynamic-lights" aria-hidden="true">
+    <span class="light cyan"></span>
+    <span class="light magenta"></span>
+    <span class="light purple"></span>
+</div>
 <header class="hero">
     <div class="overlay" style="{{ overlayStyle }}"></div>
     <div class="hero-content container" data-animate>
