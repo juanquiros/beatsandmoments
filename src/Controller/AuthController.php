@@ -83,8 +83,6 @@ class AuthController extends AbstractController
                         HTML);
 
                     $mailerGateway->send($email);
-
-                    $this->addFlash('token', $token);
                 }
             }
 
@@ -106,7 +104,6 @@ class AuthController extends AbstractController
 
         $requested = $session?->getFlashBag()->get('reset_requested') ?? [];
         $emailFlash = $session?->getFlashBag()->get('reset_email') ?? [];
-        $tokenFlash = $session?->getFlashBag()->get('token') ?? [];
 
         if ($requested === []) {
             return $this->redirectToRoute('app_forgot_password');
@@ -114,7 +111,6 @@ class AuthController extends AbstractController
 
         return $this->render('security/forgot_password_confirmation.html.twig', [
             'email' => $emailFlash[0] ?? '',
-            'token' => $tokenFlash[0] ?? null,
             'settings' => $settingsProvider->getSettings(),
         ]);
     }
