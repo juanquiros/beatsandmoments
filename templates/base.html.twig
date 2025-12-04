@@ -12,7 +12,7 @@
         <meta property="og:title" content="{{ siteTitle }}">
         <meta property="og:description" content="{{ siteDescription }}">
         {% if siteMetaImage %}
-            <meta property="og:image" content="{{ absolute_url(asset(siteMetaImage)) }}">
+            <meta property="og:image" content="{{ absolute_url(asset(siteMetaImage)|imagine_filter('social_share')) }}">
         {% endif %}
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

@@ -1,0 +1,37 @@
+liip_imagine:
+    driver: gd
+    twig:
+        mode: lazy
+    loaders:
+        default:
+            filesystem:
+                data_root: '%kernel.project_dir%/public'
+    resolvers:
+        default:
+            web_path: ~
+    filter_sets:
+        cache: ~
+        hero_overlay:
+            quality: 82
+            filters:
+                thumbnail:
+                    size: [1920, 1080]
+                    mode: inset
+                strip: ~
+                interlace: { mode: plane }
+        dynamic_section:
+            quality: 82
+            filters:
+                thumbnail:
+                    size: [1600, 900]
+                    mode: outbound
+                strip: ~
+                interlace: { mode: plane }
+        social_share:
+            quality: 82
+            filters:
+                thumbnail:
+                    size: [1200, 630]
+                    mode: inset
+                strip: ~
+                interlace: { mode: plane }

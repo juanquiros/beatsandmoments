@@ -4,7 +4,7 @@
 
 {% block body %}
 {% set whatsappUrl = settings.whatsappNumber ? 'https://wa.me/' ~ settings.whatsappNumber ~ (settings.whatsappMessage ? '?text=' ~ settings.whatsappMessage|url_encode : '') : 'https://wa.me/' %}
-{% set overlayStyle = settings.overlayImagePath ? 'background-image: url(' ~ asset(settings.overlayImagePath) ~ ');' : '' %}
+{% set overlayStyle = settings.overlayImagePath ? 'background-image: url(' ~ (asset(settings.overlayImagePath)|imagine_filter('hero_overlay')) ~ ');' : '' %}
 {% set heroHasVideo = heroVideoEmbed is not empty %}
 <div class="dynamic-lights" aria-hidden="true">
     <span class="light cyan"></span>
@@ -73,7 +73,7 @@
                     <article class="dynamic-card">
                         <div class="dynamic-card__media">
                             {% if section.imagePath %}
-                                <img src="{{ asset(section.imagePath) }}" alt="{{ section.title }}">
+                                <img src="{{ asset(section.imagePath)|imagine_filter('dynamic_section') }}" alt="{{ section.title }}">
                             {% endif %}
                         </div>
                         <div class="dynamic-card__body">

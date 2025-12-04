@@ -6,6 +6,7 @@ use App\Service\SettingsProvider;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use App\Service\ContentProvider;
+use App\Service\ImageOptimizer;
 use App\Service\MailerGateway;
 use App\Repository\ContactMessageRepository;
 use App\Repository\VisitRepository;
@@ -55,6 +56,7 @@ class AdminController extends AbstractController
     public function settings(
         Request $request,
         SettingsProvider $settingsProvider,
+        ImageOptimizer $imageOptimizer,
         EntityManagerInterface $entityManager,
         #[Autowire('%kernel.project_dir%')] string $projectDir,
     ): Response {
@@ -89,11 +91,14 @@ class AdminController extends AbstractController
                 $logoName = 'logo-' . uniqid('', true) . '.' . $extension;
                 $logo->move($uploadsDir, $logoName);
 
-                $logoPath = '/uploads/' . $logoName;
-                $settings->setLogoPath($logoPath);
+                $logoPath = $uploadsDir . '/' . $logoName;
+                $imageOptimizer->optimize($logoPath, 1200, 1200, 85);
+
+                $settings->setLogoPath('/uploads/' . $logoName);
 
                 $faviconName = 'favicon-' . uniqid('', true) . '.' . $extension;
-                $filesystem->copy($uploadsDir . '/' . $logoName, $uploadsDir . '/' . $faviconName, true);
+                $filesystem->copy($logoPath, $uploadsDir . '/' . $faviconName, true);
+                $imageOptimizer->optimize($uploadsDir . '/' . $faviconName, 512, 512, 85);
                 $settings->setFaviconPath('/uploads/' . $faviconName);
             }
 
@@ -104,6 +109,8 @@ class AdminController extends AbstractController
                 $metaImageName = 'meta-' . uniqid('', true) . '.' . $extension;
                 $metaImage->move($uploadsDir, $metaImageName);
 
+                $imageOptimizer->optimize($uploadsDir . '/' . $metaImageName, 1400, 800, 85);
+
                 $settings->setMetaImagePath('/uploads/' . $metaImageName);
             }
 
@@ -113,6 +120,8 @@ class AdminController extends AbstractController
                 $extension = $overlay->guessExtension() ?? $overlay->getClientOriginalExtension() ?? 'png';
                 $overlayName = 'overlay-' . uniqid('', true) . '.' . $extension;
                 $overlay->move($uploadsDir, $overlayName);
+
+                $imageOptimizer->optimize($uploadsDir . '/' . $overlayName, 2000, 1200, 82);
 
                 $settings->setOverlayImagePath('/uploads/' . $overlayName);
             }
@@ -369,6 +378,7 @@ class AdminController extends AbstractController
         Request $request,
         ContentProvider $contentProvider,
         EntityManagerInterface $entityManager,
+        ImageOptimizer $imageOptimizer,
         SettingsProvider $settingsProvider,
         #[Autowire('%kernel.project_dir%')] string $projectDir,
     ): Response {
@@ -504,6 +514,8 @@ class AdminController extends AbstractController
                     $imageName = 'section-' . uniqid('', true) . '.' . $extension;
                     $image->move($uploadsDir, $imageName);
 
+                    $imageOptimizer->optimize($uploadsDir . '/' . $imageName, 1600, 900, 85);
+
                     $section = (new DynamicSection())
                         ->setTitle($title)
                         ->setDescription($description)
@@ -548,6 +560,7 @@ class AdminController extends AbstractController
                         $extension = $image->guessExtension() ?? $image->getClientOriginalExtension() ?? 'png';
                         $imageName = 'section-' . uniqid('', true) . '.' . $extension;
                         $image->move($uploadsDir, $imageName);
+                        $imageOptimizer->optimize($uploadsDir . '/' . $imageName, 1600, 900, 85);
                         $section->setImagePath('/uploads/' . $imageName);
                     }
 
