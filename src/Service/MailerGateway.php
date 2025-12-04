@@ -134,7 +134,7 @@ class MailerGateway
                     'client_secret' => $this->outlookClientSecret,
                     'grant_type' => 'refresh_token',
                     'refresh_token' => $refreshToken,
-                    'scope' => 'offline_access https://outlook.office365.com/SMTP.Send email openid profile',
+                    'scope' => 'offline_access https://outlook.office.com/SMTP.Send email openid profile',
                 ],
             ]);
 

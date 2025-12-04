@@ -141,7 +141,7 @@ class AdminController extends AbstractController
 
         $scopes = [
             'offline_access',
-            'https://outlook.office365.com/SMTP.Send',
+            'https://outlook.office.com/SMTP.Send',
             'email',
             'openid',
             'profile',
@@ -203,7 +203,7 @@ class AdminController extends AbstractController
                     'grant_type' => 'authorization_code',
                     'code' => $code,
                     'redirect_uri' => $redirectUri,
-                    'scope' => 'offline_access https://outlook.office365.com/SMTP.Send email openid profile',
+                    'scope' => 'offline_access https://outlook.office.com/SMTP.Send email openid profile',
                 ],
             ]);
 
