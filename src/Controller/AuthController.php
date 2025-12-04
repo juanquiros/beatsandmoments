@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Repository\UserRepository;
+use App\Service\SettingsProvider;
 use DateInterval;
 use DateTimeImmutable;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -27,7 +28,7 @@ class AuthController extends AbstractController
     }
 
     #[Route('/admin/login', name: 'app_login', methods: ['GET', 'POST'])]
-    public function login(AuthenticationUtils $authenticationUtils): Response
+    public function login(AuthenticationUtils $authenticationUtils, SettingsProvider $settingsProvider): Response
     {
         if ($this->getUser()) {
             return $this->redirectToRoute('app_admin_dashboard');
@@ -36,6 +37,7 @@ class AuthController extends AbstractController
         return $this->render('security/login.html.twig', [
             'last_username' => $authenticationUtils->getLastUsername(),
             'error' => $authenticationUtils->getLastAuthenticationError(),
+            'settings' => $settingsProvider->getSettings(),
         ]);
     }
 
@@ -50,7 +52,8 @@ class AuthController extends AbstractController
         Request $request,
         UserRepository $userRepository,
         EntityManagerInterface $entityManager,
-        MailerInterface $mailer
+        MailerInterface $mailer,
+        SettingsProvider $settingsProvider,
     ): Response
     {
         $sent = false;
@@ -93,6 +96,7 @@ class AuthController extends AbstractController
         return $this->render('security/forgot_password.html.twig', [
             'sent' => $sent,
             'email' => $providedEmail,
+            'settings' => $settingsProvider->getSettings(),
         ]);
     }
 
@@ -102,7 +106,8 @@ class AuthController extends AbstractController
         Request $request,
         UserRepository $userRepository,
         EntityManagerInterface $entityManager,
-        UserPasswordHasherInterface $passwordHasher
+        UserPasswordHasherInterface $passwordHasher,
+        SettingsProvider $settingsProvider,
     ): Response {
         /** @var User|null $user */
         $user = $userRepository->findOneBy(['resetToken' => $token]);
@@ -146,6 +151,7 @@ class AuthController extends AbstractController
         return $this->render('security/reset_password.html.twig', [
             'token' => $token,
             'passwordError' => $passwordError,
+            'settings' => $settingsProvider->getSettings(),
         ]);
     }
 }

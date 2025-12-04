@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Visit;
+use App\Service\SettingsProvider;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -13,8 +14,10 @@ use Symfony\Component\Routing\Annotation\Route;
 class LandingController extends AbstractController
 {
     #[Route('/', name: 'app_landing', methods: ['GET', 'POST'])]
-    public function __invoke(Request $request, EntityManagerInterface $entityManager): Response
+    public function __invoke(Request $request, EntityManagerInterface $entityManager, SettingsProvider $settingsProvider): Response
     {
+        $settings = $settingsProvider->getSettings();
+
         $visit = new Visit();
         $visit->setSource($this->resolveSource($request));
         $visit->setVisitedAt(new DateTimeImmutable());
@@ -136,6 +139,7 @@ class LandingController extends AbstractController
             'formData' => $formData,
             'errors' => $errors,
             'success' => $success,
+            'settings' => $settings,
         ]);
     }
 

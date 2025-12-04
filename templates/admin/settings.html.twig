@@ -1,0 +1,70 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Configuración del sitio | Beats and Moments{% endblock %}
+
+{% block body %}
+    <div class="page-shell admin-shell">
+        <header class="admin-header">
+            <div>
+                <p class="eyebrow">Panel</p>
+                <h1>Configuración del sitio</h1>
+                <p class="muted">Actualizá la identidad visual, metadatos y el contacto de WhatsApp.</p>
+            </div>
+            <div class="admin-actions">
+                <a class="btn ghost" href="{{ path('app_admin_dashboard') }}">Volver al panel</a>
+                <form method="post" action="{{ path('app_logout') }}">
+                    <button class="btn secondary" type="submit">Cerrar sesión</button>
+                </form>
+            </div>
+        </header>
+
+        {% if success %}
+            <div class="alert success">Guardamos la configuración correctamente.</div>
+        {% endif %}
+
+        <form class="panel-card form-panel" method="post" enctype="multipart/form-data">
+            <div class="form-grid">
+                <div class="field">
+                    <label for="title">Título de la página</label>
+                    <input type="text" id="title" name="title" value="{{ settings.title }}" placeholder="Beats and Moments | DJ y sonido para eventos">
+                </div>
+                <div class="field">
+                    <label for="meta_description">Descripción meta</label>
+                    <textarea id="meta_description" name="meta_description" rows="3" placeholder="Resumen breve para buscadores">{{ settings.metaDescription }}</textarea>
+                </div>
+                <div class="field">
+                    <label for="meta_image">Imagen meta (Open Graph)</label>
+                    {% if settings.metaImagePath %}
+                        <div class="preview">
+                            <img src="{{ asset(settings.metaImagePath) }}" alt="Meta image">
+                        </div>
+                    {% endif %}
+                    <input type="file" id="meta_image" name="meta_image" accept="image/*">
+                    <p class="muted">Se usará al compartir la web en redes.</p>
+                </div>
+                <div class="field">
+                    <label for="logo">Logo (genera el favicon)</label>
+                    {% if settings.logoPath %}
+                        <div class="preview">
+                            <img src="{{ asset(settings.logoPath) }}" alt="Logo actual">
+                        </div>
+                    {% endif %}
+                    <input type="file" id="logo" name="logo" accept="image/*">
+                    <p class="muted">Al subir un logo se actualizará también el favicon.</p>
+                </div>
+                <div class="field">
+                    <label for="whatsapp_number">Número de WhatsApp</label>
+                    <input type="text" id="whatsapp_number" name="whatsapp_number" value="{{ settings.whatsappNumber }}" placeholder="5491112345678">
+                </div>
+                <div class="field">
+                    <label for="whatsapp_message">Mensaje inicial de WhatsApp</label>
+                    <textarea id="whatsapp_message" name="whatsapp_message" rows="2" placeholder="Hola! Quisiera más info...">{{ settings.whatsappMessage }}</textarea>
+                </div>
+            </div>
+
+            <div class="panel-card__actions">
+                <button class="btn primary" type="submit">Guardar cambios</button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

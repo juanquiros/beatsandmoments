@@ -3,12 +3,21 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{% block title %}Beats and Moments{% endblock %}</title>
-        <meta name="description" content="Beats and Moments ofrece DJ sets, sonido profesional e iluminación para eventos en Buenos Aires.">
+        {% set siteTitle = settings.title ?? 'Beats and Moments' %}
+        {% set siteDescription = settings.metaDescription ?? 'Beats and Moments ofrece DJ sets, sonido profesional e iluminación para eventos en Buenos Aires.' %}
+        {% set siteMetaImage = settings.metaImagePath ?? null %}
+        {% set siteFavicon = settings.faviconPath ?? null %}
+        <title>{% block title %}{{ siteTitle }}{% endblock %}</title>
+        <meta name="description" content="{{ siteDescription }}">
+        <meta property="og:title" content="{{ siteTitle }}">
+        <meta property="og:description" content="{{ siteDescription }}">
+        {% if siteMetaImage %}
+            <meta property="og:image" content="{{ absolute_url(asset(siteMetaImage)) }}">
+        {% endif %}
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-        <link rel="icon" href="/favicon.ico">
+        <link rel="icon" href="{{ siteFavicon ? asset(siteFavicon) : '/favicon.ico' }}">
         {% block stylesheets %}{% endblock %}
 
         {% block javascripts %}

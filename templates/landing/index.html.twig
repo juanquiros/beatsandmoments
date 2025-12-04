@@ -1,12 +1,18 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Beats and Moments | DJ & Sonido para eventos{% endblock %}
+{% block title %}{{ settings.title ?? 'Beats and Moments | DJ & Sonido para eventos' }}{% endblock %}
 
 {% block body %}
+{% set whatsappUrl = settings.whatsappNumber ? 'https://wa.me/' ~ settings.whatsappNumber ~ (settings.whatsappMessage ? '?text=' ~ settings.whatsappMessage|url_encode : '') : 'https://wa.me/' %}
 <header class="hero">
     <div class="overlay"></div>
     <div class="hero-content container" data-animate>
         <p class="eyebrow">Producción musical y sonido profesional</p>
+        {% if settings.logoPath %}
+            <div class="brand-mark">
+                <img src="{{ asset(settings.logoPath) }}" alt="Logo Beats and Moments">
+            </div>
+        {% endif %}
         <h1>Beats and Moments</h1>
         <p class="lead">Creamos la atmósfera sonora perfecta para que tu evento brille. DJ sets a medida, audio premium e iluminación que acompaña cada momento.</p>
         <div class="hero-actions">
@@ -169,7 +175,7 @@
     </section>
 </main>
 
-<a class="whatsapp" href="https://wa.me/5491112345678" target="_blank" rel="noopener noreferrer" aria-label="Abrir chat de WhatsApp">
+<a class="whatsapp" href="{{ whatsappUrl }}" target="_blank" rel="noopener noreferrer" aria-label="Abrir chat de WhatsApp">
     <span>WhatsApp</span>
 </a>
 {% endblock %}
