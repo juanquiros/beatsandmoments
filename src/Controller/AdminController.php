@@ -139,6 +139,10 @@ class AdminController extends AbstractController
         $state = bin2hex(random_bytes(16));
         $request->getSession()->set('outlook_oauth_state', $state);
 
+        $codeVerifier = $this->generateCodeVerifier();
+        $codeChallenge = $this->base64UrlEncode(hash('sha256', $codeVerifier, true));
+        $request->getSession()->set('outlook_oauth_code_verifier', $codeVerifier);
+
         $scopes = [
             'offline_access',
             'https://outlook.office.com/SMTP.Send',
@@ -158,6 +162,8 @@ class AdminController extends AbstractController
                 'scope' => implode(' ', $scopes),
                 'state' => $state,
                 'prompt' => 'select_account',
+                'code_challenge' => $codeChallenge,
+                'code_challenge_method' => 'S256',
             ])
         );
 
@@ -179,6 +185,10 @@ class AdminController extends AbstractController
         $expectedState = $request->getSession()->get('outlook_oauth_state');
         $state = (string) $request->query->get('state');
         $code = (string) $request->query->get('code');
+        $codeVerifier = (string) $request->getSession()->get('outlook_oauth_code_verifier');
+
+        $request->getSession()->remove('outlook_oauth_state');
+        $request->getSession()->remove('outlook_oauth_code_verifier');
 
         if (!$expectedState || $state !== $expectedState) {
             $this->addFlash('error', 'El estado OAuth no coincide, intentá vincular de nuevo.');
@@ -188,6 +198,12 @@ class AdminController extends AbstractController
 
         if ($code === '') {
             $this->addFlash('error', 'No recibimos el código de autorización de Outlook.');
+
+            return $this->redirectToRoute('app_admin_settings');
+        }
+
+        if ($codeVerifier === '') {
+            $this->addFlash('error', 'No se encontró el código PKCE para completar el intercambio. Volvé a iniciar el proceso de vinculación.');
 
             return $this->redirectToRoute('app_admin_settings');
         }
@@ -204,6 +220,7 @@ class AdminController extends AbstractController
                     'code' => $code,
                     'redirect_uri' => $redirectUri,
                     'scope' => 'offline_access https://outlook.office.com/SMTP.Send email openid profile',
+                    'code_verifier' => $codeVerifier,
                 ],
             ]);
 
@@ -247,6 +264,16 @@ class AdminController extends AbstractController
         }
 
         return $this->redirectToRoute('app_admin_settings');
+    }
+
+    private function base64UrlEncode(string $data): string
+    {
+        return rtrim(strtr(base64_encode($data), '+/', '-_'), '=');
+    }
+
+    private function generateCodeVerifier(): string
+    {
+        return $this->base64UrlEncode(random_bytes(64));
     }
 
     #[Route('/admin/settings/outlook/disconnect', name: 'app_admin_settings_outlook_disconnect', methods: ['POST'])]
