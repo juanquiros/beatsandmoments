@@ -124,6 +124,8 @@ class LandingController extends AbstractController
 
         $dynamicSections = $contentProvider->getDynamicSections();
 
+        $socialLinks = $this->buildSocialLinks($settings);
+
         return $this->render('landing/index.html.twig', [
             'services' => $services,
             'highlights' => $highlights,
@@ -134,6 +136,7 @@ class LandingController extends AbstractController
             'settings' => $settings,
             'dynamicSections' => $dynamicSections,
             'heroVideoEmbed' => $this->buildYoutubeEmbed($settings->getHeroVideoUrl()),
+            'socialLinks' => $socialLinks,
         ]);
     }
 
@@ -182,6 +185,39 @@ class LandingController extends AbstractController
         ]);
 
         return $base . '?' . $params;
+    }
+
+    private function buildSocialLinks($settings): array
+    {
+        $links = [];
+
+        $candidates = [
+            ['field' => 'getInstagramUrl', 'label' => 'Instagram', 'type' => 'instagram'],
+            ['field' => 'getFacebookUrl', 'label' => 'Facebook', 'type' => 'facebook'],
+            ['field' => 'getTiktokUrl', 'label' => 'TikTok', 'type' => 'tiktok'],
+            ['field' => 'getYoutubeUrl', 'label' => 'YouTube', 'type' => 'youtube'],
+            ['field' => 'getSpotifyUrl', 'label' => 'Spotify', 'type' => 'spotify'],
+            ['field' => 'getXUrl', 'label' => 'X', 'type' => 'x'],
+        ];
+
+        foreach ($candidates as $candidate) {
+            if (!method_exists($settings, $candidate['field'])) {
+                continue;
+            }
+
+            $url = trim((string) $settings->{$candidate['field']}());
+            if ($url === '') {
+                continue;
+            }
+
+            $links[] = [
+                'label' => $candidate['label'],
+                'url' => $url,
+                'type' => $candidate['type'],
+            ];
+        }
+
+        return $links;
     }
 
     private function resolveSource(Request $request): string

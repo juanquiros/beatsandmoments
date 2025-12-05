@@ -76,13 +76,25 @@ class AdminController extends AbstractController
             $whatsappNumber = trim((string) $request->request->get('whatsapp_number'));
             $whatsappMessage = trim((string) $request->request->get('whatsapp_message'));
             $heroVideoUrl = trim((string) $request->request->get('hero_video_url'));
+            $instagramUrl = trim((string) $request->request->get('instagram_url'));
+            $facebookUrl = trim((string) $request->request->get('facebook_url'));
+            $tiktokUrl = trim((string) $request->request->get('tiktok_url'));
+            $youtubeUrl = trim((string) $request->request->get('youtube_url'));
+            $spotifyUrl = trim((string) $request->request->get('spotify_url'));
+            $xUrl = trim((string) $request->request->get('x_url'));
             $settings
                 ->setTitle($title !== '' ? $title : null)
                 ->setMetaDescription($metaDescription !== '' ? $metaDescription : null)
                 ->setContactEmail($contactEmail !== '' ? $contactEmail : null)
                 ->setWhatsappNumber($whatsappNumber !== '' ? $whatsappNumber : null)
                 ->setWhatsappMessage($whatsappMessage !== '' ? $whatsappMessage : null)
-                ->setHeroVideoUrl($heroVideoUrl !== '' ? $heroVideoUrl : null);
+                ->setHeroVideoUrl($heroVideoUrl !== '' ? $heroVideoUrl : null)
+                ->setInstagramUrl($instagramUrl !== '' ? $instagramUrl : null)
+                ->setFacebookUrl($facebookUrl !== '' ? $facebookUrl : null)
+                ->setTiktokUrl($tiktokUrl !== '' ? $tiktokUrl : null)
+                ->setYoutubeUrl($youtubeUrl !== '' ? $youtubeUrl : null)
+                ->setSpotifyUrl($spotifyUrl !== '' ? $spotifyUrl : null)
+                ->setXUrl($xUrl !== '' ? $xUrl : null);
 
             /** @var UploadedFile|null $logo */
             $logo = $request->files->get('logo');

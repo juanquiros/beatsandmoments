@@ -27,7 +27,8 @@ class SettingsProvider
                 ->setMetaDescription('Beats and Moments ofrece DJ sets, sonido profesional e iluminación para eventos en Buenos Aires.')
                 ->setContactEmail($this->mailerFrom)
                 ->setWhatsappNumber('5491112345678')
-                ->setWhatsappMessage('Hola! Quisiera más info sobre Beats and Moments.');
+                ->setWhatsappMessage('Hola! Quisiera más info sobre Beats and Moments.')
+                ->setInstagramUrl('https://www.instagram.com/beatsandmoments.ar/');
 
             $this->entityManager->persist($settings);
             $this->entityManager->flush();

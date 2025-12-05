@@ -55,6 +55,24 @@ class SiteSettings
     #[ORM\Column(type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $outlookExpiresAt = null;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $instagramUrl = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $facebookUrl = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $tiktokUrl = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $youtubeUrl = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $spotifyUrl = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $xUrl = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -224,6 +242,78 @@ class SiteSettings
     public function setOutlookExpiresAt(?\DateTimeImmutable $outlookExpiresAt): self
     {
         $this->outlookExpiresAt = $outlookExpiresAt;
+
+        return $this;
+    }
+
+    public function getInstagramUrl(): ?string
+    {
+        return $this->instagramUrl;
+    }
+
+    public function setInstagramUrl(?string $instagramUrl): self
+    {
+        $this->instagramUrl = $instagramUrl;
+
+        return $this;
+    }
+
+    public function getFacebookUrl(): ?string
+    {
+        return $this->facebookUrl;
+    }
+
+    public function setFacebookUrl(?string $facebookUrl): self
+    {
+        $this->facebookUrl = $facebookUrl;
+
+        return $this;
+    }
+
+    public function getTiktokUrl(): ?string
+    {
+        return $this->tiktokUrl;
+    }
+
+    public function setTiktokUrl(?string $tiktokUrl): self
+    {
+        $this->tiktokUrl = $tiktokUrl;
+
+        return $this;
+    }
+
+    public function getYoutubeUrl(): ?string
+    {
+        return $this->youtubeUrl;
+    }
+
+    public function setYoutubeUrl(?string $youtubeUrl): self
+    {
+        $this->youtubeUrl = $youtubeUrl;
+
+        return $this;
+    }
+
+    public function getSpotifyUrl(): ?string
+    {
+        return $this->spotifyUrl;
+    }
+
+    public function setSpotifyUrl(?string $spotifyUrl): self
+    {
+        $this->spotifyUrl = $spotifyUrl;
+
+        return $this;
+    }
+
+    public function getXUrl(): ?string
+    {
+        return $this->xUrl;
+    }
+
+    public function setXUrl(?string $xUrl): self
+    {
+        $this->xUrl = $xUrl;
 
         return $this;
     }
