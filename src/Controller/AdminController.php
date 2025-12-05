@@ -601,67 +601,47 @@ class AdminController extends AbstractController
             }
 
             try {
-                if ($action === 'add_dynamic_section') {
-                    $title = trim((string) $request->request->get('section_title'));
-                    $description = trim((string) $request->request->get('section_description'));
-                    $position = $request->request->getInt('section_position', $contentProvider->nextDynamicSectionPosition());
-                    /** @var UploadedFile|null $image */
-                    $image = $request->files->get('section_image');
-
-                    if ($title === '' || $description === '') {
-                        $errors[] = 'Completá el título y la descripción de la sección.';
-                    }
-
-                    if (!$image instanceof UploadedFile || !$image->isValid()) {
-                        $errors[] = 'Subí una imagen válida para la sección.';
-                    } elseif (strpos((string) $image->getMimeType(), 'image/') !== 0) {
-                        $errors[] = 'El archivo de la sección debe ser una imagen.';
-                    }
-
-                    if (empty($errors)) {
-                        $extension = $image->guessExtension() ?? $image->getClientOriginalExtension() ?? 'png';
-                        $imageName = 'section-' . uniqid('', true) . '.' . $extension;
-                        $image->move($uploadsDir, $imageName);
-
-                        $imageOptimizer->optimize($uploadsDir . '/' . $imageName, 1600, 900, 85);
-
-                        $section = (new DynamicSection())
-                            ->setTitle($title)
-                            ->setDescription($description)
-                            ->setPosition($position > 0 ? $position : $contentProvider->nextDynamicSectionPosition())
-                            ->setImagePath('/uploads/' . $imageName);
-
-                        $entityManager->persist($section);
-                        $entityManager->flush();
-                        $message = 'Sección agregada correctamente.';
-                    }
-                } elseif ($action === 'update_dynamic_section') {
+                if ($action === 'save_dynamic_section') {
                     $id = (int) $request->request->get('section_id');
                     $title = trim((string) $request->request->get('section_title'));
                     $description = trim((string) $request->request->get('section_description'));
-                    $position = $request->request->getInt('section_position');
+                    $positionRaw = trim((string) $request->request->get('section_position', ''));
+                    $position = $positionRaw === '' ? null : (int) $positionRaw;
                     /** @var UploadedFile|null $image */
                     $image = $request->files->get('section_image');
-
-                    $section = $entityManager->getRepository(DynamicSection::class)->find($id);
-
-                    if (!$section) {
-                        $errors[] = 'No se encontró la sección seleccionada.';
-                    }
 
                     if ($title === '' || $description === '') {
                         $errors[] = 'Completá el título y la descripción de la sección.';
                     }
 
-                    if ($image instanceof UploadedFile && (!$image->isValid() || strpos((string) $image->getMimeType(), 'image/') !== 0)) {
+                    if ($id === 0 && (!$image instanceof UploadedFile || !$image->isValid())) {
+                        $errors[] = 'Subí una imagen válida para la sección.';
+                    } elseif ($image instanceof UploadedFile && (!$image->isValid() || strpos((string) $image->getMimeType(), 'image/') !== 0)) {
                         $errors[] = 'La imagen nueva no es válida. Subí un archivo de imagen.';
+                    }
+
+                    $section = null;
+                    $isNew = $id === 0;
+
+                    if (!$isNew) {
+                        $section = $entityManager->getRepository(DynamicSection::class)->find($id);
+                        if (!$section) {
+                            $errors[] = 'No se encontró la sección seleccionada.';
+                        }
+                    } else {
+                        $section = new DynamicSection();
                     }
 
                     if ($section && empty($errors)) {
                         $section
                             ->setTitle($title)
-                            ->setDescription($description)
-                            ->setPosition($position > 0 ? $position : $section->getPosition());
+                            ->setDescription($description);
+
+                        if ($position !== null && $position > 0) {
+                            $section->setPosition($position);
+                        } elseif ($isNew) {
+                            $section->setPosition($contentProvider->nextDynamicSectionPosition());
+                        }
 
                         if ($image instanceof UploadedFile && $image->isValid()) {
                             $extension = $image->guessExtension() ?? $image->getClientOriginalExtension() ?? 'png';
@@ -671,8 +651,14 @@ class AdminController extends AbstractController
                             $section->setImagePath('/uploads/' . $imageName);
                         }
 
+                        if ($isNew) {
+                            $entityManager->persist($section);
+                            $message = 'Sección agregada correctamente.';
+                        } else {
+                            $message = 'Sección actualizada.';
+                        }
+
                         $entityManager->flush();
-                        $message = 'Sección actualizada.';
                     }
                 } elseif ($action === 'delete_dynamic_section') {
                     $id = (int) $request->request->get('section_id');

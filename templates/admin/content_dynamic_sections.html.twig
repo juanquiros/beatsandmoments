@@ -46,46 +46,49 @@
                 </div>
                 <div class="pill-list stack">
                     {% for section in dynamicSections %}
-                        <form method="post" action="{{ path('app_admin_content_dynamic_sections') }}" enctype="multipart/form-data" class="pill pill--block">
-                            <input type="hidden" name="action" value="update_dynamic_section">
-                            <input type="hidden" name="section_id" value="{{ section.id }}">
-                            <div class="pill__body grid">
-                                <div class="field">
-                                    <label for="section_title_{{ section.id }}">Título</label>
-                                    <input type="text" id="section_title_{{ section.id }}" name="section_title" value="{{ section.title }}" required>
+                        <div class="pill pill--block">
+                            <div class="pill__body split">
+                                <div>
+                                    <p class="eyebrow">Posición {{ section.position }}</p>
+                                    <h4>{{ section.title }}</h4>
+                                    <p class="muted small">{{ section.description }}</p>
                                 </div>
-                                <div class="field">
-                                    <label for="section_description_{{ section.id }}">Descripción</label>
-                                    <textarea id="section_description_{{ section.id }}" name="section_description" rows="2" required>{{ section.description }}</textarea>
-                                </div>
-                                <div class="field compact">
-                                    <label for="section_position_{{ section.id }}">Posición</label>
-                                    <input type="number" id="section_position_{{ section.id }}" name="section_position" min="1" value="{{ section.position }}">
-                                </div>
-                                <div class="field">
-                                    <label for="section_image_{{ section.id }}">Imagen</label>
-                                    {% if section.imagePath %}
-                                        <div class="preview small">
-                                            <img src="{{ asset(section.imagePath) }}" alt="Imagen de {{ section.title }}">
-                                        </div>
-                                    {% endif %}
-                                    <input type="file" id="section_image_{{ section.id }}" name="section_image" accept="image/*">
-                                    <p class="muted">Subí una nueva imagen para reemplazar la actual (opcional).</p>
+                                <div class="pill__actions">
+                                    <button
+                                        class="btn secondary"
+                                        type="button"
+                                        data-section-edit
+                                        data-id="{{ section.id }}"
+                                        data-title="{{ section.title }}"
+                                        data-description="{{ section.description }}"
+                                        data-position="{{ section.position }}"
+                                    >
+                                        Editar
+                                    </button>
+                                    <form method="post" action="{{ path('app_admin_content_dynamic_sections') }}" onsubmit="return confirm('¿Eliminar esta sección?');">
+                                        <input type="hidden" name="action" value="delete_dynamic_section">
+                                        <input type="hidden" name="section_id" value="{{ section.id }}">
+                                        <button class="btn danger" type="submit">Eliminar</button>
+                                    </form>
                                 </div>
                             </div>
-                            <div class="pill__actions">
-                                <button class="btn primary" type="submit" name="action" value="update_dynamic_section">Guardar cambios</button>
-                                <button class="btn danger" type="submit" name="action" value="delete_dynamic_section" formnovalidate onclick="return confirm('¿Eliminar esta sección?');">Eliminar</button>
-                            </div>
-                        </form>
+                        </div>
                     {% else %}
                         <p class="muted">Aún no hay secciones personalizadas.</p>
                     {% endfor %}
                 </div>
             </div>
             <div class="panel-divider"></div>
-            <form method="post" action="{{ path('app_admin_content_dynamic_sections') }}" enctype="multipart/form-data" class="form-grid">
-                <input type="hidden" name="action" value="add_dynamic_section">
+            <form method="post" action="{{ path('app_admin_content_dynamic_sections') }}" enctype="multipart/form-data" class="form-grid" id="dynamic-section-form">
+                <input type="hidden" name="action" value="save_dynamic_section">
+                <input type="hidden" name="section_id" value="">
+                <div class="form-heading">
+                    <div>
+                        <p class="eyebrow" id="dynamic-section-mode">Crear sección</p>
+                        <h3 id="dynamic-section-title">Agregar sección</h3>
+                    </div>
+                    <button class="btn ghost" type="button" id="cancel-section-edit" hidden>Cancelar edición</button>
+                </div>
                 <div class="field">
                     <label for="section_title_new">Título</label>
                     <input id="section_title_new" name="section_title" type="text" placeholder="Experiencias inmersivas" required>
@@ -96,16 +99,68 @@
                 </div>
                 <div class="field">
                     <label for="section_position_new">Posición (opcional)</label>
-                    <input id="section_position_new" name="section_position" type="number" min="1" placeholder="{{ dynamicSections|length + 1 }}">
+                    <input id="section_position_new" name="section_position" type="number" min="1" value="{{ dynamicSections|length + 1 }}">
                 </div>
                 <div class="field">
                     <label for="section_image_new">Imagen</label>
                     <input id="section_image_new" name="section_image" type="file" accept="image/*" required>
                 </div>
                 <div class="panel-card__actions">
-                    <button class="btn primary" type="submit">Agregar sección</button>
+                    <button class="btn primary" type="submit" id="dynamic-section-submit">Agregar sección</button>
                 </div>
             </form>
         </section>
     </div>
+    <script>
+        (function () {
+            const form = document.getElementById('dynamic-section-form');
+            if (!form) {
+                return;
+            }
+
+            const idInput = form.querySelector('input[name="section_id"]');
+            const titleInput = document.getElementById('section_title_new');
+            const descriptionInput = document.getElementById('section_description_new');
+            const positionInput = document.getElementById('section_position_new');
+            const imageInput = document.getElementById('section_image_new');
+            const submitButton = document.getElementById('dynamic-section-submit');
+            const cancelButton = document.getElementById('cancel-section-edit');
+            const modeLabel = document.getElementById('dynamic-section-mode');
+            const heading = document.getElementById('dynamic-section-title');
+            const defaultPosition = positionInput.value;
+
+            const resetForm = () => {
+                form.reset();
+                idInput.value = '';
+                positionInput.value = defaultPosition;
+                submitButton.textContent = 'Agregar sección';
+                modeLabel.textContent = 'Crear sección';
+                heading.textContent = 'Agregar sección';
+                cancelButton.hidden = true;
+                imageInput.required = true;
+            };
+
+            document.querySelectorAll('[data-section-edit]').forEach((button) => {
+                button.addEventListener('click', () => {
+                    idInput.value = button.dataset.id || '';
+                    titleInput.value = button.dataset.title || '';
+                    descriptionInput.value = button.dataset.description || '';
+                    positionInput.value = button.dataset.position || defaultPosition;
+                    submitButton.textContent = 'Actualizar sección';
+                    modeLabel.textContent = 'Editando sección';
+                    heading.textContent = 'Editar sección';
+                    cancelButton.hidden = false;
+                    imageInput.required = false;
+                    titleInput.focus({ preventScroll: true });
+                    window.scrollTo({ top: form.offsetTop - 40, behavior: 'smooth' });
+                });
+            });
+
+            cancelButton.addEventListener('click', () => {
+                resetForm();
+            });
+
+            resetForm();
+        })();
+    </script>
 {% endblock %}
