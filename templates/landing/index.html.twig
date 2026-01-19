@@ -2,6 +2,16 @@
 
 {% block title %}{{ settings.title ?? 'Beats and Moments | DJ & Sonido para eventos' }}{% endblock %}
 
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('assets/beatsandmoments/css/theme-modern-dj.css') }}">
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script defer src="{{ asset('assets/beatsandmoments/js/theme-modern-dj.js') }}"></script>
+{% endblock %}
+
 {% block body %}
 {% set whatsappUrl = settings.whatsappNumber ? 'https://wa.me/' ~ settings.whatsappNumber ~ (settings.whatsappMessage ? '?text=' ~ settings.whatsappMessage|url_encode : '') : 'https://wa.me/' %}
 {% set overlayStyle = settings.overlayImagePath ? 'background-image: url(' ~ (asset(settings.overlayImagePath)|imagine_filter('hero_overlay')) ~ ');' : '' %}
@@ -14,6 +24,7 @@
     'spotify': '<svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.39 14.59a.75.75 0 0 1-1.04.22c-2.86-1.75-6.45-2.14-10.69-1.15a.75.75 0 0 1-.33-1.46c4.6-1.07 8.6-.63 11.8 1.32a.75.75 0 0 1 .26 1.07Zm1.04-2.76a.94.94 0 0 1-1.3.28c-3.27-2-8.26-2.57-12.12-1.38a.94.94 0 1 1-.54-1.82c4.36-1.3 9.88-.67 13.6 1.56a.94.94 0 0 1 .36 1.36Zm.1-3.02C13.5 8.44 8.3 8.25 5.14 9.17a1.13 1.13 0 0 1-.64-2.16c3.7-1.1 9.55-.86 14.01 1.43a1.13 1.13 0 0 1-1.08 1.99Z"/></svg>',
     'x': '<svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M18.9 3.1h2.6l-5.7 6.5 6.7 9.3h-5.3l-4.1-5.4-4.6 5.4H5.8l6.1-7.2-6.5-8.6h5.4l3.7 4.9Z"/></svg>'
 } %}
+<div class="bm-theme">
 <div class="dynamic-lights" aria-hidden="true">
     <span class="light cyan"></span>
     <span class="light magenta"></span>
@@ -27,7 +38,7 @@
     {% endif %}
     <div class="overlay" style="{{ overlayStyle }}"></div>
     <div class="overlay tint"></div>
-    <div class="hero-content container" data-animate>
+    <div class="hero-content container bm-container" data-animate>
         <p class="eyebrow">Producción musical y sonido profesional</p>
         {% if settings.logoPath %}
             <div class="brand-mark">
@@ -36,11 +47,11 @@
         {% endif %}
         <p class="lead">Creamos la atmósfera sonora perfecta para que tu evento brille. DJ sets a medida, audio premium e iluminación que acompaña cada momento.</p>
         <div class="hero-actions">
-            <a class="btn primary" href="#contacto">Reservar fecha</a>
+            <a class="btn primary bm-btn bm-btn--primary" href="#contacto">Reservar fecha</a>
             {% if socialLinks %}
                 <div class="social-buttons">
                     {% for social in socialLinks %}
-                        <a class="btn ghost social-btn" href="{{ social.url }}" target="_blank" rel="noopener noreferrer">
+                        <a class="btn ghost social-btn bm-btn bm-btn--outline" href="{{ social.url }}" target="_blank" rel="noopener noreferrer">
                             <span class="social-icon" aria-hidden="true">{{ socialIcons[social.type]|raw }}</span>
                             <span>{{ social.label }}</span>
                         </a>
@@ -56,24 +67,50 @@
     </div>
 </header>
 
-<nav class="floating-nav container">
-    <a href="#servicios">Servicios</a>
-    <a href="#momentos">Momentos</a>
-    <a href="#eventos">Eventos</a>
-    <a href="#testimonios">Testimonios</a>
-    <a class="accent" href="#contacto">Contacto</a>
-</nav>
+<header class="bm-header">
+    <div class="bm-container bm-header__inner">
+        <a class="bm-brand" href="{{ path('home') }}">{{ settings.title ?? 'Beats and Moments' }}</a>
+        <button class="bm-menu-toggle"
+                type="button"
+                aria-label="Abrir menú"
+                aria-expanded="false"
+                aria-controls="bmMobileMenu"
+                data-bm-menu-toggle>
+            <span class="bm-menu-toggle__icon" aria-hidden="true"></span>
+        </button>
+        <nav class="floating-nav bm-nav bm-nav--desktop">
+            <a href="#servicios">Servicios</a>
+            <a href="#momentos">Momentos</a>
+            <a href="#eventos">Eventos</a>
+            <a href="#testimonios">Testimonios</a>
+            <a class="accent" href="#contacto">Contacto</a>
+        </nav>
+    </div>
+    <div class="bm-menu-overlay" data-bm-menu-overlay hidden></div>
+    <nav id="bmMobileMenu"
+         class="bm-nav bm-nav--mobile"
+         data-bm-menu-panel
+         hidden>
+        <div class="bm-nav--mobile__inner">
+            <a href="#servicios">Servicios</a>
+            <a href="#momentos">Momentos</a>
+            <a href="#eventos">Eventos</a>
+            <a href="#testimonios">Testimonios</a>
+            <a href="#contacto">Contacto</a>
+        </div>
+    </nav>
+</header>
 
 <main>
-    <section id="servicios" class="section" data-animate>
-        <div class="section-header container">
+    <section id="servicios" class="section bm-section" data-animate>
+        <div class="section-header container bm-container">
             <p class="eyebrow">Qué hacemos</p>
             <h2>Sonido, música e iluminación que elevan tu celebración</h2>
             <p>Combinamos tecnología de audio, selección musical y operación en vivo para que cada instancia de tu evento suene impecable.</p>
         </div>
-        <div class="grid services container">
+        <div class="grid services container bm-container bm-grid bm-grid--3">
             {% for service in services %}
-                <article class="card">
+                <article class="card bm-card">
                     <div class="icon">{{ service.icon }}</div>
                     <h3>{{ service.title }}</h3>
                     <p>{{ service.description }}</p>
@@ -83,10 +120,10 @@
     </section>
 
     {% if dynamicSections %}
-        <section class="section dynamic-sections" data-animate>
-            <div class="container dynamic-stack">
+        <section class="section dynamic-sections bm-section" data-animate>
+            <div class="container dynamic-stack bm-container bm-grid bm-grid--2">
                 {% for section in dynamicSections %}
-                    <article class="dynamic-card">
+                    <article class="dynamic-card bm-card">
                         <div class="dynamic-card__media">
                             {% if section.imagePath %}
                                 <img src="{{ asset(section.imagePath)|imagine_filter('dynamic_section') }}" alt="{{ section.title }}">
@@ -103,8 +140,8 @@
         </section>
     {% endif %}
 
-    <section id="momentos" class="section muted" data-animate>
-        <div class="container split">
+    <section id="momentos" class="section muted bm-section" data-animate>
+        <div class="container split bm-container bm-grid bm-grid--2">
             <div class="copy">
                 <p class="eyebrow">Experiencias</p>
                 <h2>Momentos que se viven y se recuerdan</h2>
@@ -116,10 +153,10 @@
                 </ul>
                 <div class="cta-inline">
                     <span>¿Querés escuchar propuestas?</span>
-                    <a class="link" href="#contacto">Hablemos de tu evento</a>
+                    <a class="link bm-btn bm-btn--outline" href="#contacto">Hablemos de tu evento</a>
                 </div>
             </div>
-            <div class="panel">
+            <div class="panel bm-card">
                 <div class="panel-header">Line-up para tu día</div>
                 <div class="timeline">
                     <div class="step">
@@ -148,15 +185,15 @@
         </div>
     </section>
 
-    <section id="eventos" class="section" data-animate>
-        <div class="section-header container">
+    <section id="eventos" class="section bm-section" data-animate>
+        <div class="section-header container bm-container">
             <p class="eyebrow">Cobertura</p>
             <h2>Nos sumamos a cualquier formato de evento</h2>
             <p>Diseñamos el set-up ideal según la capacidad del espacio y la energía que busques transmitir.</p>
         </div>
-        <div class="grid events container">
+        <div class="grid events container bm-container bm-grid bm-grid--3">
             {% for event in events %}
-                <article class="card">
+                <article class="card bm-card">
                     <h3>{{ event.name }}</h3>
                     <p>{{ event.detail }}</p>
                     {% if event.location %}
@@ -167,14 +204,14 @@
         </div>
     </section>
 
-    <section id="testimonios" class="section muted" data-animate>
-        <div class="section-header container">
+    <section id="testimonios" class="section muted bm-section" data-animate>
+        <div class="section-header container bm-container">
             <p class="eyebrow">Confianza</p>
             <h2>Lo que dicen quienes ya celebraron con nosotros</h2>
         </div>
-        <div class="grid testimonials container">
+        <div class="grid testimonials container bm-container bm-grid bm-grid--3">
             {% for testimonial in testimonials %}
-                <article class="card">
+                <article class="card bm-card">
                     <p class="quote">“{{ testimonial.quote }}”</p>
                     <p class="author">{{ testimonial.name }}</p>
                 </article>
@@ -182,15 +219,15 @@
         </div>
     </section>
 
-    <section id="contacto" class="section contact" data-animate>
-        <div class="container split">
+    <section id="contacto" class="section contact bm-section" data-animate>
+        <div class="container split bm-container bm-grid bm-grid--2">
             <div class="copy">
                 <p class="eyebrow">Agenda</p>
                 <h2>Contanos sobre tu próximo evento</h2>
                 <p>En menos de 24 horas coordinamos una llamada para entender lo que necesitás y compartirte una propuesta completa de sonido, DJ e iluminación.</p>
                 <div class="badge">Buenos Aires y alrededores</div>
             </div>
-            <div class="panel form-panel">
+            <div class="panel form-panel bm-card">
                 <h3>Formulario de contacto</h3>
                 {% if errors %}
                     <div class="alert error">
@@ -218,7 +255,7 @@
                         <label for="message">¿Qué necesitás?</label>
                         <textarea id="message" name="message" rows="4" placeholder="Contanos el estilo, cantidad de invitados, lugar..." required>{{ formData.message }}</textarea>
                     </div>
-                    <button class="btn primary" type="submit">Enviar mensaje</button>
+                    <button class="btn primary bm-btn bm-btn--primary" type="submit">Enviar mensaje</button>
                     <p class="form-footnote">También podés escribirnos directo a Instagram o WhatsApp.</p>
                 </form>
             </div>
@@ -229,4 +266,5 @@
 <a class="whatsapp" href="{{ whatsappUrl }}" target="_blank" rel="noopener noreferrer" aria-label="Abrir chat de WhatsApp">
     <span>WhatsApp</span>
 </a>
+</div>
 {% endblock %}

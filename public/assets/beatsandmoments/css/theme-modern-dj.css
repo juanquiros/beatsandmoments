@@ -1,0 +1,335 @@
+:root {
+  --bm-bg: #0b0b0b;
+  --bm-surface: rgba(255,255,255,0.04);
+  --bm-surface-2: rgba(255,255,255,0.07);
+  --bm-border: rgba(255,255,255,0.10);
+  --bm-border-2: rgba(255,255,255,0.16);
+  --bm-text: rgba(255,255,255,0.92);
+  --bm-muted: rgba(255,255,255,0.68);
+  --bm-muted-2: rgba(255,255,255,0.55);
+  --bm-shadow: 0 10px 30px rgba(0,0,0,0.45);
+  --bm-radius: 18px;
+  --bm-radius-sm: 12px;
+  --bm-max: 1200px;
+  --bm-header-h: 72px;
+  --bm-gap: 24px;
+}
+
+/* Scope total para evitar colisiones */
+.bm-theme {
+  background: var(--bm-bg);
+  color: var(--bm-text);
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+  line-height: 1.45;
+  min-height: 100vh;
+
+  /* Compensa header fijo */
+  padding-top: var(--bm-header-h);
+}
+
+/* Normalización suave dentro del scope */
+.bm-theme a { color: inherit; text-decoration: none; }
+.bm-theme a:hover { color: var(--bm-text); }
+.bm-theme img { max-width: 100%; height: auto; display: block; }
+.bm-theme button { font: inherit; color: inherit; }
+.bm-theme :focus-visible { outline: 2px solid rgba(255,255,255,0.55); outline-offset: 3px; border-radius: 10px; }
+
+.bm-container {
+  max-width: var(--bm-max);
+  margin: 0 auto;
+  padding: 0 18px;
+}
+
+@media (min-width: 768px) {
+  .bm-container { padding: 0 22px; }
+}
+
+/* HEADER */
+.bm-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--bm-header-h);
+  z-index: 1000;
+
+  background: rgba(11,11,11,0.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.bm-header__inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.bm-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 650;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
+.bm-nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.bm-nav a {
+  color: var(--bm-muted);
+  font-weight: 540;
+  font-size: 14px;
+  padding: 10px 10px;
+  border-radius: 12px;
+  transition: background .18s ease, color .18s ease, transform .18s ease;
+}
+
+.bm-nav a:hover {
+  color: var(--bm-text);
+  background: rgba(255,255,255,0.06);
+}
+
+/* Menú desktop visible desde md */
+.bm-nav--desktop { display: none; }
+
+@media (min-width: 768px) {
+  .bm-nav--desktop { display: flex; }
+}
+
+/* Botón hamburguesa */
+.bm-menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.10);
+  cursor: pointer;
+  transition: transform .15s ease, background .15s ease;
+}
+
+.bm-menu-toggle:hover {
+  background: rgba(255,255,255,0.10);
+  transform: translateY(-1px);
+}
+
+@media (min-width: 768px) {
+  .bm-menu-toggle { display: none; }
+}
+
+/* Icon hamburguesa (3 líneas) */
+.bm-menu-toggle__icon {
+  width: 18px;
+  height: 12px;
+  position: relative;
+  display: inline-block;
+}
+
+.bm-menu-toggle__icon::before,
+.bm-menu-toggle__icon::after,
+.bm-menu-toggle__icon span {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255,255,255,0.82);
+}
+
+.bm-menu-toggle__icon::before { top: 0; }
+.bm-menu-toggle__icon span { top: 5px; }
+.bm-menu-toggle__icon::after { bottom: 0; }
+
+/* Para generar la línea del medio usando pseudo + span: agregamos un span real por JS si no existe
+   O más simple: usar ::before y ::after y un background con box-shadow.
+   Si preferís: reemplazar este icono por SVG inline. */
+
+/* OVERLAY + PANEL MOBILE */
+.bm-menu-overlay[hidden] { display: none; }
+
+.bm-menu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(0,0,0,0.55);
+}
+
+.bm-nav--mobile[hidden] { display: none; }
+
+.bm-nav--mobile {
+  position: fixed;
+  top: var(--bm-header-h);
+  right: 0;
+  left: 0;
+  z-index: 1000;
+
+  background: rgba(11,11,11,0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255,255,255,0.10);
+  box-shadow: var(--bm-shadow);
+
+  transform-origin: top;
+  animation: bmDrop .16s ease-out;
+}
+
+@keyframes bmDrop {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.bm-nav--mobile__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px 18px;
+}
+
+.bm-nav--mobile a {
+  display: block;
+  padding: 12px 12px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: var(--bm-text);
+}
+
+.bm-nav--mobile a:hover {
+  background: rgba(255,255,255,0.08);
+}
+
+/* SECCIONES / ESPACIADO GENERAL
+   Sin modificar textos, solo le damos “sistema” a la maqueta */
+.bm-section {
+  padding: 56px 0;
+}
+
+@media (min-width: 1024px) {
+  .bm-section { padding: 86px 0; }
+}
+
+/* Títulos y texto: no cambia el copy, solo estilo */
+.bm-theme h1, .bm-theme h2, .bm-theme h3 {
+  letter-spacing: -0.02em;
+}
+
+.bm-theme h1 {
+  font-size: clamp(34px, 4.4vw, 64px);
+  line-height: 1.06;
+  margin: 0 0 14px;
+}
+
+.bm-theme h2 {
+  font-size: clamp(24px, 2.6vw, 36px);
+  line-height: 1.15;
+  margin: 0 0 10px;
+}
+
+.bm-theme p {
+  color: var(--bm-muted);
+}
+
+/* CARDS / SUPERFICIES */
+.bm-card {
+  background: var(--bm-surface);
+  border: 1px solid var(--bm-border);
+  border-radius: var(--bm-radius);
+  box-shadow: 0 0 0 rgba(0,0,0,0);
+  transition: transform .18s ease, background .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+
+.bm-card:hover {
+  transform: translateY(-2px);
+  background: rgba(255,255,255,0.055);
+  border-color: var(--bm-border-2);
+  box-shadow: 0 14px 40px rgba(0,0,0,0.38);
+}
+
+.bm-card__inner { padding: 18px; }
+@media (min-width: 768px) { .bm-card__inner { padding: 22px; } }
+
+/* BOTONES (aplicar solo si agregás estas clases a tus botones actuales) */
+.bm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(255,255,255,0.10);
+  color: var(--bm-text);
+  font-weight: 650;
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform .16s ease, background .16s ease, border-color .16s ease;
+}
+
+.bm-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(255,255,255,0.14);
+  border-color: rgba(255,255,255,0.22);
+}
+
+.bm-btn--primary {
+  background: rgba(255,255,255,0.92);
+  color: rgba(0,0,0,0.92);
+  border-color: rgba(255,255,255,0.92);
+}
+
+.bm-btn--primary:hover {
+  background: rgba(255,255,255,1);
+  border-color: rgba(255,255,255,1);
+}
+
+.bm-btn--outline {
+  background: transparent;
+  border-color: rgba(255,255,255,0.18);
+}
+
+.bm-btn--outline:hover {
+  background: rgba(255,255,255,0.08);
+}
+
+/* GRIDS (aplicar con clases en wrappers existentes si corresponde) */
+.bm-grid {
+  display: grid;
+  gap: var(--bm-gap);
+}
+
+.bm-grid--2 { grid-template-columns: 1fr; }
+.bm-grid--3 { grid-template-columns: 1fr; }
+.bm-grid--4 { grid-template-columns: 1fr; }
+
+@media (min-width: 768px) {
+  .bm-grid--2 { grid-template-columns: repeat(2, 1fr); }
+  .bm-grid--3 { grid-template-columns: repeat(2, 1fr); }
+  .bm-grid--4 { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 1024px) {
+  .bm-grid--3 { grid-template-columns: repeat(3, 1fr); }
+  .bm-grid--4 { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* DIVISORES */
+.bm-divider {
+  height: 1px;
+  background: rgba(255,255,255,0.08);
+  border: 0;
+  margin: 22px 0;
+}
+
+/* UTILIDADES */
+.bm-muted { color: var(--bm-muted); }
+.bm-muted-2 { color: var(--bm-muted-2); }
