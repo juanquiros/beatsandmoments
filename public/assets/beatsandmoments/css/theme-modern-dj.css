@@ -1,25 +1,25 @@
 :root {
   --bm-bg: #0b0b0b;
-  --bm-surface: rgba(255,255,255,0.04);
-  --bm-surface-2: rgba(255,255,255,0.07);
-  --bm-border: rgba(255,255,255,0.10);
-  --bm-border-2: rgba(255,255,255,0.16);
+  --bm-surface: rgba(255,255,255,0.02);
+  --bm-surface-2: rgba(255,255,255,0.05);
+  --bm-border: rgba(255,255,255,0.08);
+  --bm-border-2: rgba(255,255,255,0.14);
   --bm-text: rgba(255,255,255,0.92);
   --bm-muted: rgba(255,255,255,0.68);
   --bm-muted-2: rgba(255,255,255,0.55);
-  --bm-shadow: 0 10px 30px rgba(0,0,0,0.45);
-  --bm-radius: 18px;
+  --bm-shadow: 0 18px 50px rgba(0,0,0,0.6);
+  --bm-radius: 20px;
   --bm-radius-sm: 12px;
-  --bm-max: 1200px;
+  --bm-max: 1180px;
   --bm-header-h: 72px;
-  --bm-gap: 24px;
+  --bm-gap: 32px;
 }
 
 /* Scope total para evitar colisiones */
 .bm-theme {
   background: var(--bm-bg);
   color: var(--bm-text);
-  font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+  font-family: "Manrope", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
   line-height: 1.45;
   min-height: 100vh;
 
@@ -37,7 +37,7 @@
 .bm-container {
   max-width: var(--bm-max);
   margin: 0 auto;
-  padding: 0 18px;
+  padding: 0 20px;
 }
 
 @media (min-width: 768px) {
@@ -53,10 +53,10 @@
   height: var(--bm-header-h);
   z-index: 1000;
 
-  background: rgba(11,11,11,0.55);
+  background: rgba(7,7,7,0.88);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(255,255,255,0.08);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
 }
 
 .bm-header__inner {
@@ -71,7 +71,8 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-weight: 650;
+  font-weight: 700;
+  font-size: 18px;
   letter-spacing: 0.2px;
   white-space: nowrap;
 }
@@ -83,17 +84,29 @@
 }
 
 .bm-nav a {
-  color: var(--bm-muted);
-  font-weight: 540;
+  color: rgba(255,255,255,0.7);
+  font-weight: 500;
   font-size: 14px;
-  padding: 10px 10px;
+  padding: 10px 12px;
   border-radius: 12px;
   transition: background .18s ease, color .18s ease, transform .18s ease;
 }
 
 .bm-nav a:hover {
-  color: var(--bm-text);
-  background: rgba(255,255,255,0.06);
+  color: #fff;
+  background: rgba(255,255,255,0.08);
+}
+
+.bm-nav a.accent {
+  background: #fff;
+  color: #0b0b0b;
+  border-radius: 4px;
+  padding: 10px 16px;
+}
+
+.bm-nav a.accent:hover {
+  background: #fff;
+  color: #0b0b0b;
 }
 
 /* Menú desktop visible desde md */
@@ -111,8 +124,8 @@
   width: 44px;
   height: 44px;
   border-radius: 14px;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.10);
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
   cursor: pointer;
   transition: transform .15s ease, background .15s ease;
 }
@@ -161,7 +174,7 @@
   position: fixed;
   inset: 0;
   z-index: 999;
-  background: rgba(0,0,0,0.55);
+  background: rgba(0,0,0,0.6);
 }
 
 .bm-nav--mobile[hidden] { display: none; }
@@ -173,10 +186,10 @@
   left: 0;
   z-index: 1000;
 
-  background: rgba(11,11,11,0.92);
+  background: rgba(7,7,7,0.95);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(255,255,255,0.10);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
   box-shadow: var(--bm-shadow);
 
   transform-origin: top;
@@ -199,8 +212,8 @@
   display: block;
   padding: 12px 12px;
   border-radius: 14px;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
   color: var(--bm-text);
 }
 
@@ -211,11 +224,11 @@
 /* SECCIONES / ESPACIADO GENERAL
    Sin modificar textos, solo le damos “sistema” a la maqueta */
 .bm-section {
-  padding: 56px 0;
+  padding: 70px 0;
 }
 
 @media (min-width: 1024px) {
-  .bm-section { padding: 86px 0; }
+  .bm-section { padding: 110px 0; }
 }
 
 /* Títulos y texto: no cambia el copy, solo estilo */
@@ -224,15 +237,15 @@
 }
 
 .bm-theme h1 {
-  font-size: clamp(34px, 4.4vw, 64px);
-  line-height: 1.06;
-  margin: 0 0 14px;
+  font-size: clamp(40px, 5vw, 72px);
+  line-height: 1.02;
+  margin: 0 0 18px;
 }
 
 .bm-theme h2 {
-  font-size: clamp(24px, 2.6vw, 36px);
-  line-height: 1.15;
-  margin: 0 0 10px;
+  font-size: clamp(28px, 3.2vw, 44px);
+  line-height: 1.1;
+  margin: 0 0 14px;
 }
 
 .bm-theme p {
@@ -245,14 +258,14 @@
   border: 1px solid var(--bm-border);
   border-radius: var(--bm-radius);
   box-shadow: 0 0 0 rgba(0,0,0,0);
-  transition: transform .18s ease, background .18s ease, box-shadow .18s ease, border-color .18s ease;
+  transition: transform .2s ease, background .2s ease, box-shadow .2s ease, border-color .2s ease;
 }
 
 .bm-card:hover {
   transform: translateY(-2px);
-  background: rgba(255,255,255,0.055);
+  background: rgba(255,255,255,0.06);
   border-color: var(--bm-border-2);
-  box-shadow: 0 14px 40px rgba(0,0,0,0.38);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.45);
 }
 
 .bm-card__inner { padding: 18px; }
@@ -264,12 +277,12 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 12px 16px;
-  border-radius: 14px;
-  border: 1px solid rgba(255,255,255,0.16);
-  background: rgba(255,255,255,0.10);
+  padding: 12px 18px;
+  border-radius: 6px;
+  border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.08);
   color: var(--bm-text);
-  font-weight: 650;
+  font-weight: 600;
   font-size: 14px;
   cursor: pointer;
   transition: transform .16s ease, background .16s ease, border-color .16s ease;
@@ -277,28 +290,28 @@
 
 .bm-btn:hover {
   transform: translateY(-1px);
-  background: rgba(255,255,255,0.14);
-  border-color: rgba(255,255,255,0.22);
+  background: rgba(255,255,255,0.16);
+  border-color: rgba(255,255,255,0.3);
 }
 
 .bm-btn--primary {
-  background: rgba(255,255,255,0.92);
-  color: rgba(0,0,0,0.92);
-  border-color: rgba(255,255,255,0.92);
+  background: #fff;
+  color: #0b0b0b;
+  border-color: #fff;
 }
 
 .bm-btn--primary:hover {
-  background: rgba(255,255,255,1);
-  border-color: rgba(255,255,255,1);
+  background: #fff;
+  border-color: #fff;
 }
 
 .bm-btn--outline {
   background: transparent;
-  border-color: rgba(255,255,255,0.18);
+  border-color: rgba(255,255,255,0.4);
 }
 
 .bm-btn--outline:hover {
-  background: rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.12);
 }
 
 /* GRIDS (aplicar con clases en wrappers existentes si corresponde) */
@@ -333,3 +346,124 @@
 /* UTILIDADES */
 .bm-muted { color: var(--bm-muted); }
 .bm-muted-2 { color: var(--bm-muted-2); }
+
+.bm-theme .hero {
+  position: relative;
+  min-height: 72vh;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.bm-theme .hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11,11,11,0.2) 0%, rgba(11,11,11,0.85) 100%);
+  pointer-events: none;
+}
+
+.bm-theme .hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 780px;
+  text-align: center;
+  padding: 80px 0 60px;
+}
+
+.bm-theme .hero-content .eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.32em;
+  font-size: 11px;
+  color: rgba(255,255,255,0.6);
+}
+
+.bm-theme .hero-content .lead {
+  font-size: 16px;
+  color: rgba(255,255,255,0.72);
+  margin-bottom: 26px;
+}
+
+.bm-theme .hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: center;
+}
+
+.bm-theme .stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 24px;
+  margin-top: 56px;
+  text-align: center;
+}
+
+.bm-theme .stats strong {
+  font-size: 28px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.bm-theme .stats span {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.5);
+  margin-top: 8px;
+}
+
+.bm-theme .section {
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.bm-theme .section-header .eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.32em;
+  font-size: 11px;
+  color: rgba(255,255,255,0.6);
+}
+
+.bm-theme .card,
+.bm-theme .dynamic-card,
+.bm-theme .panel,
+.bm-theme .form-panel {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+}
+
+.bm-theme .card {
+  padding: 20px;
+}
+
+.bm-theme .card h3 {
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+
+.bm-theme .panel {
+  padding: 24px;
+}
+
+.bm-theme .contact-form input,
+.bm-theme .contact-form textarea {
+  background: rgba(0,0,0,0.6);
+  border: 1px solid rgba(255,255,255,0.18);
+  color: #fff;
+  border-radius: 6px;
+}
+
+.bm-theme .contact-form input::placeholder,
+.bm-theme .contact-form textarea::placeholder {
+  color: rgba(255,255,255,0.5);
+}
+
+.bm-theme .whatsapp {
+  background: #fff;
+  color: #0b0b0b;
+  border-radius: 999px;
+  padding: 10px 18px;
+  box-shadow: 0 14px 30px rgba(0,0,0,0.4);
+}
