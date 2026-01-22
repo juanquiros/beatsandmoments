@@ -32,7 +32,7 @@
 .bm-theme a:hover { color: var(--bm-text); }
 .bm-theme img { max-width: 100%; height: auto; display: block; }
 .bm-theme button { font: inherit; color: inherit; }
-.bm-theme :focus-visible { outline: 2px solid rgba(255,255,255,0.55); outline-offset: 3px; border-radius: 10px; }
+.bm-theme :focus-visible { outline: 2px solid rgba(255,255,255,0.55); outline-offset: 3px; border-radius: 0; }
 
 .bm-container {
   max-width: var(--bm-max);
