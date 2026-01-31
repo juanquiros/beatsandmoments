@@ -46,14 +46,33 @@
                 </div>
                 <div class="pill-list">
                     {% for testimonial in testimonials %}
-                        <form method="post" class="pill">
-                            <input type="hidden" name="action" value="delete_testimonial">
-                            <input type="hidden" name="testimonial_id" value="{{ testimonial.id }}">
+                        <div class="pill">
                             <div class="pill__body">
                                 <strong>{{ testimonial.name }}</strong>
                                 <small>{{ testimonial.quote }}</small>
                             </div>
-                            <button type="submit" class="pill__delete" aria-label="Eliminar testimonio">×</button>
+                            <div class="pill__actions">
+                                <form method="post">
+                                    <input type="hidden" name="action" value="delete_testimonial">
+                                    <input type="hidden" name="testimonial_id" value="{{ testimonial.id }}">
+                                    <button type="submit" class="btn ghost">Eliminar</button>
+                                </form>
+                            </div>
+                        </div>
+                        <form method="post" class="form-grid">
+                            <input type="hidden" name="action" value="edit_testimonial">
+                            <input type="hidden" name="testimonial_id" value="{{ testimonial.id }}">
+                            <div class="field">
+                                <label for="testimonial_name_{{ testimonial.id }}">Nombre</label>
+                                <input id="testimonial_name_{{ testimonial.id }}" name="testimonial_name" type="text" value="{{ testimonial.name }}" required>
+                            </div>
+                            <div class="field">
+                                <label for="testimonial_quote_{{ testimonial.id }}">Testimonio</label>
+                                <textarea id="testimonial_quote_{{ testimonial.id }}" name="testimonial_quote" rows="2" required>{{ testimonial.quote }}</textarea>
+                            </div>
+                            <div class="panel-card__actions">
+                                <button class="btn secondary" type="submit">Guardar cambios</button>
+                            </div>
                         </form>
                     {% else %}
                         <p class="muted">No hay testimonios cargados aún.</p>

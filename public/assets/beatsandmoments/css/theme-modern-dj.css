@@ -33,6 +33,10 @@
 .bm-theme img { max-width: 100%; height: auto; display: block; }
 .bm-theme button { font: inherit; color: inherit; }
 .bm-theme :focus-visible { outline: 2px solid rgba(255,255,255,0.55); outline-offset: 3px; border-radius: 0; }
+.bm-theme .container {
+  width: 100%;
+  max-width: 100%;
+}
 
 .bm-container {
   max-width: var(--bm-max);
@@ -65,6 +69,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px;
+  width: 100%;
 }
 
 .bm-brand {
@@ -113,7 +118,11 @@
 .bm-nav--desktop { display: none; }
 
 @media (min-width: 768px) {
-  .bm-nav--desktop { display: flex; }
+  .bm-nav--desktop {
+    display: flex;
+    flex: 1;
+    justify-content: center;
+  }
 }
 
 /* Botón hamburguesa */
@@ -400,6 +409,13 @@
   text-align: center;
 }
 
+.bm-theme .stats div {
+  background: var(--bm-surface-2);
+  border: 1px solid var(--bm-border);
+  border-radius: 0;
+  padding: 16px;
+}
+
 .bm-theme .stats strong {
   font-size: 28px;
   font-weight: 700;
@@ -417,6 +433,11 @@
 
 .bm-theme .section {
   border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.bm-theme .section.muted {
+  background: #0b0b0b;
+  border-top: 1px solid rgba(255,255,255,0.06);
 }
 
 .bm-theme .section-header .eyebrow {
@@ -448,6 +469,32 @@
   padding: 24px;
 }
 
+.bm-theme .badge {
+  border-radius: 0;
+  background: var(--bm-surface-2);
+  color: #fff;
+  border: 1px solid var(--bm-border);
+}
+
+.bm-theme .bullet {
+  border-radius: 0;
+  background: var(--bm-surface-2);
+  color: #fff;
+  border: 1px solid var(--bm-border);
+}
+
+.bm-theme .author {
+  color: rgba(255,255,255,0.72);
+}
+
+.bm-theme .link {
+  color: #fff;
+}
+
+.bm-theme .btn {
+  border-radius: 0;
+}
+
 .bm-theme .contact-form input,
 .bm-theme .contact-form textarea {
   background: #0f0f0f;
@@ -462,7 +509,7 @@
 }
 
 .bm-theme .whatsapp {
-  background: #fff;
+  background: #25d366;
   color: #0b0b0b;
   border-radius: 0;
   padding: 10px 18px;

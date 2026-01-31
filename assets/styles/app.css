@@ -809,6 +809,19 @@ textarea {
     min-height: 100vh;
 }
 
+.admin-shell .btn,
+.admin-shell .panel-card,
+.admin-shell .form-panel,
+.admin-shell .pill,
+.admin-shell .preview,
+.admin-shell .flash,
+.admin-shell .alert,
+.admin-shell input,
+.admin-shell textarea,
+.admin-shell select {
+    border-radius: 0;
+}
+
 .admin-header {
     display: flex;
     align-items: flex-start;

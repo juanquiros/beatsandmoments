@@ -413,7 +413,6 @@ class AdminController extends AbstractController
             if ($action === 'add_service') {
                 $title = trim((string) $request->request->get('service_title'));
                 $description = trim((string) $request->request->get('service_description'));
-                $icon = trim((string) $request->request->get('service_icon')) ?: '🎧';
 
                 if ($title === '' || $description === '') {
                     $errors[] = 'Completá el título y la descripción del servicio.';
@@ -423,12 +422,35 @@ class AdminController extends AbstractController
                     $service = (new ServiceItem())
                         ->setTitle($title)
                         ->setDescription($description)
-                        ->setIcon($icon)
+                        ->setIcon('')
                         ->setPosition($contentProvider->nextServicePosition());
 
                     $entityManager->persist($service);
                     $entityManager->flush();
                     $message = 'Servicio agregado correctamente.';
+                }
+            }
+
+            if ($action === 'edit_service') {
+                $id = (int) $request->request->get('service_id');
+                $title = trim((string) $request->request->get('service_title'));
+                $description = trim((string) $request->request->get('service_description'));
+
+                if ($title === '' || $description === '') {
+                    $errors[] = 'Completá el título y la descripción del servicio.';
+                }
+
+                $service = $entityManager->getRepository(ServiceItem::class)->find($id);
+                if (!$service) {
+                    $errors[] = 'No encontramos el servicio a editar.';
+                }
+
+                if (empty($errors) && $service) {
+                    $service
+                        ->setTitle($title)
+                        ->setDescription($description);
+                    $entityManager->flush();
+                    $message = 'Servicio actualizado.';
                 }
             }
 
@@ -494,6 +516,29 @@ class AdminController extends AbstractController
                 }
             }
 
+            if ($action === 'edit_testimonial') {
+                $id = (int) $request->request->get('testimonial_id');
+                $name = trim((string) $request->request->get('testimonial_name'));
+                $quote = trim((string) $request->request->get('testimonial_quote'));
+
+                if ($name === '' || $quote === '') {
+                    $errors[] = 'Completá el nombre y el testimonio.';
+                }
+
+                $testimonial = $entityManager->getRepository(Testimonial::class)->find($id);
+                if (!$testimonial) {
+                    $errors[] = 'No encontramos el testimonio a editar.';
+                }
+
+                if (empty($errors) && $testimonial) {
+                    $testimonial
+                        ->setName($name)
+                        ->setQuote($quote);
+                    $entityManager->flush();
+                    $message = 'Testimonio actualizado.';
+                }
+            }
+
             if ($action === 'delete_testimonial') {
                 $id = (int) $request->request->get('testimonial_id');
                 $testimonial = $entityManager->getRepository(Testimonial::class)->find($id);
@@ -555,6 +600,31 @@ class AdminController extends AbstractController
                     $entityManager->persist($event);
                     $entityManager->flush();
                     $message = 'Evento agregado.';
+                }
+            }
+
+            if ($action === 'edit_event') {
+                $id = (int) $request->request->get('event_id');
+                $name = trim((string) $request->request->get('event_name'));
+                $detail = trim((string) $request->request->get('event_detail'));
+                $location = trim((string) $request->request->get('event_location'));
+
+                if ($name === '' || $detail === '') {
+                    $errors[] = 'Completá el nombre y la descripción del evento.';
+                }
+
+                $event = $entityManager->getRepository(EventHighlight::class)->find($id);
+                if (!$event) {
+                    $errors[] = 'No encontramos el evento a editar.';
+                }
+
+                if (empty($errors) && $event) {
+                    $event
+                        ->setName($name)
+                        ->setDetail($detail)
+                        ->setLocation($location !== '' ? $location : null);
+                    $entityManager->flush();
+                    $message = 'Evento actualizado.';
                 }
             }
 

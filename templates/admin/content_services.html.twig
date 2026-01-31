@@ -46,15 +46,33 @@
                 </div>
                 <div class="pill-list">
                     {% for service in services %}
-                        <form method="post" class="pill">
-                            <input type="hidden" name="action" value="delete_service">
-                            <input type="hidden" name="service_id" value="{{ service.id }}">
-                            <span class="icon">{{ service.icon }}</span>
+                        <div class="pill">
                             <div class="pill__body">
                                 <strong>{{ service.title }}</strong>
                                 <small>{{ service.description }}</small>
                             </div>
-                            <button type="submit" class="pill__delete" aria-label="Eliminar servicio">×</button>
+                            <div class="pill__actions">
+                                <form method="post">
+                                    <input type="hidden" name="action" value="delete_service">
+                                    <input type="hidden" name="service_id" value="{{ service.id }}">
+                                    <button type="submit" class="btn ghost">Eliminar</button>
+                                </form>
+                            </div>
+                        </div>
+                        <form method="post" class="form-grid">
+                            <input type="hidden" name="action" value="edit_service">
+                            <input type="hidden" name="service_id" value="{{ service.id }}">
+                            <div class="field">
+                                <label for="service_title_{{ service.id }}">Título</label>
+                                <input id="service_title_{{ service.id }}" name="service_title" type="text" value="{{ service.title }}" required>
+                            </div>
+                            <div class="field">
+                                <label for="service_description_{{ service.id }}">Descripción</label>
+                                <textarea id="service_description_{{ service.id }}" name="service_description" rows="2" required>{{ service.description }}</textarea>
+                            </div>
+                            <div class="panel-card__actions">
+                                <button class="btn secondary" type="submit">Guardar cambios</button>
+                            </div>
                         </form>
                     {% else %}
                         <p class="muted">No hay servicios cargados aún.</p>
@@ -71,10 +89,6 @@
                 <div class="field">
                     <label for="service_description">Descripción</label>
                     <textarea id="service_description" name="service_description" rows="2" placeholder="Curaduría musical personalizada" required></textarea>
-                </div>
-                <div class="field">
-                    <label for="service_icon">Icono (emoji)</label>
-                    <input id="service_icon" name="service_icon" type="text" maxlength="6" placeholder="🎧">
                 </div>
                 <div class="panel-card__actions">
                     <button class="btn primary" type="submit">Agregar servicio</button>
