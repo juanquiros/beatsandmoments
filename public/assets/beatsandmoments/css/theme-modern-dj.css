@@ -33,6 +33,10 @@
 .bm-theme img { max-width: 100%; height: auto; display: block; }
 .bm-theme button { font: inherit; color: inherit; }
 .bm-theme :focus-visible { outline: 2px solid rgba(255,255,255,0.55); outline-offset: 3px; border-radius: 0; }
+.bm-theme [data-animate] {
+  opacity: 1;
+  transform: none;
+}
 .bm-theme .container {
   width: 100%;
   max-width: 100%;
@@ -83,7 +87,7 @@
 }
 
 .bm-brand img {
-  height: 28px;
+  height: 10em;
   max-height: 100%;
   width: auto;
   display: block;
