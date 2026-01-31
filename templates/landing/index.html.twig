@@ -64,7 +64,11 @@
 
 <header class="bm-header">
     <div class="bm-container bm-header__inner">
-        <a class="bm-brand" href="{{ path('app_landing') }}">{{ settings.title ?? 'Beats and Moments' }}</a>
+        <a class="bm-brand" href="{{ path('app_landing') }}">
+            {% if settings.logoPath %}
+                <img src="{{ asset(settings.logoPath) }}" alt="Logo Beats and Moments">
+            {% endif %}
+        </a>
         <button class="bm-menu-toggle"
                 type="button"
                 aria-label="Abrir menú"
@@ -73,7 +77,10 @@
                 data-bm-menu-toggle>
             <span class="bm-menu-toggle__icon" aria-hidden="true"></span>
         </button>
-        <nav class="floating-nav bm-nav bm-nav--desktop">
+        <nav id="bmMobileMenu"
+             class="bm-nav"
+             data-bm-menu-panel
+             hidden>
             <a href="#servicios">Servicios</a>
             <a href="#momentos">Momentos</a>
             <a href="#eventos">Eventos</a>
@@ -82,18 +89,6 @@
         </nav>
     </div>
     <div class="bm-menu-overlay" data-bm-menu-overlay hidden></div>
-    <nav id="bmMobileMenu"
-         class="bm-nav bm-nav--mobile"
-         data-bm-menu-panel
-         hidden>
-        <div class="bm-nav--mobile__inner">
-            <a href="#servicios">Servicios</a>
-            <a href="#momentos">Momentos</a>
-            <a href="#eventos">Eventos</a>
-            <a href="#testimonios">Testimonios</a>
-            <a href="#contacto">Contacto</a>
-        </div>
-    </nav>
 </header>
 
 <main>

@@ -82,6 +82,11 @@
   white-space: nowrap;
 }
 
+.bm-brand img {
+  height: 32px;
+  width: auto;
+}
+
 .bm-nav {
   display: flex;
   align-items: center;
@@ -115,11 +120,8 @@
 }
 
 /* Menú desktop visible desde md */
-.bm-nav--desktop { display: none; }
-
 @media (min-width: 768px) {
-  .bm-nav--desktop {
-    display: flex;
+  .bm-nav {
     flex: 1;
     justify-content: center;
   }
@@ -186,38 +188,14 @@
   background: rgba(0,0,0,0.6);
 }
 
-.bm-nav--mobile[hidden] { display: none; }
-
-.bm-nav--mobile {
-  position: fixed;
-  top: var(--bm-header-h);
-  right: 0;
-  left: 0;
-  z-index: 1000;
-
-  background: rgba(7,7,7,0.95);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(255,255,255,0.08);
-  box-shadow: var(--bm-shadow);
-
-  transform-origin: top;
-  animation: bmDrop .16s ease-out;
-}
+.bm-nav[hidden] { display: none; }
 
 @keyframes bmDrop {
   from { opacity: 0; transform: translateY(-8px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-.bm-nav--mobile__inner {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 16px 18px 18px;
-}
-
-.bm-nav--mobile a {
+.bm-nav a {
   display: block;
   padding: 12px 12px;
   border-radius: 0;
@@ -226,8 +204,48 @@
   color: var(--bm-text);
 }
 
-.bm-nav--mobile a:hover {
+.bm-nav a:hover {
   background: rgba(255,255,255,0.08);
+}
+
+@media (min-width: 768px) {
+  .bm-nav {
+    position: static;
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    flex-wrap: wrap;
+  }
+
+  .bm-nav a {
+    background: transparent;
+    border: none;
+  }
+
+  .bm-nav a:hover {
+    background: rgba(255,255,255,0.08);
+  }
+}
+
+@media (max-width: 767px) {
+  .bm-nav {
+    position: fixed;
+    top: var(--bm-header-h);
+    right: 0;
+    left: 0;
+    z-index: 1000;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px 18px 18px;
+    background: rgba(7,7,7,0.95);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    box-shadow: var(--bm-shadow);
+    transform-origin: top;
+    animation: bmDrop .16s ease-out;
+  }
 }
 
 /* SECCIONES / ESPACIADO GENERAL
