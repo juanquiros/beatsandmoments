@@ -151,6 +151,22 @@ class LandingController extends AbstractController
         ]);
     }
 
+    #[Route('/politica-privacidad', name: 'app_privacy_policy', methods: ['GET'])]
+    public function privacyPolicy(SettingsProvider $settingsProvider): Response
+    {
+        return $this->render('landing/privacy_policy.html.twig', [
+            'settings' => $settingsProvider->getSettings(),
+        ]);
+    }
+
+    #[Route('/terminos', name: 'app_terms_of_service', methods: ['GET'])]
+    public function termsOfService(SettingsProvider $settingsProvider): Response
+    {
+        return $this->render('landing/terms_of_service.html.twig', [
+            'settings' => $settingsProvider->getSettings(),
+        ]);
+    }
+
     private function buildYoutubeEmbed(?string $rawUrl): ?string
     {
         if ($rawUrl === null || trim($rawUrl) === '') {

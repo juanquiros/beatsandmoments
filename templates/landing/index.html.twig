@@ -277,6 +277,41 @@
     </section>
 </main>
 
+<footer class="bm-footer">
+    <div class="bm-container bm-footer__grid">
+        <div class="bm-footer__brand">
+            <div class="bm-footer__title">{{ settings.title ?? 'Beats and Moments' }}</div>
+            {% if settings.metaDescription %}
+                <p class="bm-footer__text">{{ settings.metaDescription }}</p>
+            {% endif %}
+        </div>
+        <div class="bm-footer__nav">
+            <p class="bm-footer__label">Navigation</p>
+            <a href="#servicios">Servicios</a>
+            <a href="#eventos">Eventos</a>
+            <a href="#team">Team</a>
+            <a href="#contacto">Contacto</a>
+        </div>
+        <div class="bm-footer__social">
+            <p class="bm-footer__label">Social</p>
+            <div class="bm-footer__social-links">
+                {% for social in socialLinks %}
+                    <a href="{{ social.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ social.label }}">
+                        <span aria-hidden="true">{{ socialIcons[social.type]|raw }}</span>
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="bm-footer__bottom bm-container">
+        <span>© {{ "now"|date("Y") }} {{ settings.title ?? 'Beats and Moments' }}. All rights reserved.</span>
+        <div class="bm-footer__legal">
+            <a href="{{ path('app_privacy_policy') }}">Privacy Policy</a>
+            <a href="{{ path('app_terms_of_service') }}">Terms of Service</a>
+        </div>
+    </div>
+</footer>
+
 <a class="whatsapp" href="{{ whatsappUrl }}" target="_blank" rel="noopener noreferrer" aria-label="Abrir chat de WhatsApp">
     <span>WhatsApp</span>
 </a>

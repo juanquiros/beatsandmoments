@@ -73,6 +73,12 @@ class SiteSettings
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $xUrl = null;
 
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $privacyPolicy = null;
+
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $termsOfService = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -314,6 +320,30 @@ class SiteSettings
     public function setXUrl(?string $xUrl): self
     {
         $this->xUrl = $xUrl;
+
+        return $this;
+    }
+
+    public function getPrivacyPolicy(): ?string
+    {
+        return $this->privacyPolicy;
+    }
+
+    public function setPrivacyPolicy(?string $privacyPolicy): self
+    {
+        $this->privacyPolicy = $privacyPolicy;
+
+        return $this;
+    }
+
+    public function getTermsOfService(): ?string
+    {
+        return $this->termsOfService;
+    }
+
+    public function setTermsOfService(?string $termsOfService): self
+    {
+        $this->termsOfService = $termsOfService;
 
         return $this;
     }

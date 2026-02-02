@@ -83,6 +83,8 @@ class AdminController extends AbstractController
             $youtubeUrl = trim((string) $request->request->get('youtube_url'));
             $spotifyUrl = trim((string) $request->request->get('spotify_url'));
             $xUrl = trim((string) $request->request->get('x_url'));
+            $privacyPolicy = trim((string) $request->request->get('privacy_policy'));
+            $termsOfService = trim((string) $request->request->get('terms_of_service'));
             $settings
                 ->setTitle($title !== '' ? $title : null)
                 ->setMetaDescription($metaDescription !== '' ? $metaDescription : null)
@@ -95,7 +97,9 @@ class AdminController extends AbstractController
                 ->setTiktokUrl($tiktokUrl !== '' ? $tiktokUrl : null)
                 ->setYoutubeUrl($youtubeUrl !== '' ? $youtubeUrl : null)
                 ->setSpotifyUrl($spotifyUrl !== '' ? $spotifyUrl : null)
-                ->setXUrl($xUrl !== '' ? $xUrl : null);
+                ->setXUrl($xUrl !== '' ? $xUrl : null)
+                ->setPrivacyPolicy($privacyPolicy !== '' ? $privacyPolicy : null)
+                ->setTermsOfService($termsOfService !== '' ? $termsOfService : null);
 
             /** @var UploadedFile|null $logo */
             $logo = $request->files->get('logo');

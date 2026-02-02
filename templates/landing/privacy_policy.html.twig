@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Política de privacidad | {{ settings.title ?? 'Beats and Moments' }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('assets/beatsandmoments/css/theme-modern-dj.css') }}">
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script defer src="{{ asset('assets/beatsandmoments/js/theme-modern-dj.js') }}"></script>
+{% endblock %}
+
+{% block body %}
+<div class="bm-theme">
+    <main>
+        <section class="section bm-section">
+            <div class="bm-container">
+                <h1>Política de privacidad</h1>
+                {% if settings.privacyPolicy %}
+                    <div class="policy-content">
+                        {{ settings.privacyPolicy|nl2br }}
+                    </div>
+                {% else %}
+                    <p class="muted">Aún no se configuró la política de privacidad.</p>
+                {% endif %}
+            </div>
+        </section>
+    </main>
+</div>
+{% endblock %}
