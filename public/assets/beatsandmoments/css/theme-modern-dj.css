@@ -44,12 +44,13 @@
 
 .bm-container {
   max-width: var(--bm-max);
+  width: 80%;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0;
 }
 
 @media (min-width: 768px) {
-  .bm-container { padding: 0 22px; }
+  .bm-container { padding: 0; }
 }
 
 /* HEADER */
@@ -476,6 +477,10 @@
 .bm-theme .section.muted {
   background: transparent;
   border-top: none;
+}
+
+.bm-theme .section.contact {
+  background: #414141;
 }
 
 .bm-theme .section-header .eyebrow {
