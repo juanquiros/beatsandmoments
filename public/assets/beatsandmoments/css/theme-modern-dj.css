@@ -38,8 +38,9 @@
   transform: none;
 }
 .bm-theme .container {
-  width: 100%;
-  max-width: 100%;
+  width: 80%;
+  max-width: 80%;
+  margin: 0 auto;
 }
 
 .bm-container {
@@ -47,6 +48,14 @@
   width: 80%;
   margin: 0 auto;
   padding: 0;
+}
+
+@media (max-width: 900px) {
+  .bm-theme .container,
+  .bm-container {
+    width: 92%;
+    max-width: 92%;
+  }
 }
 
 @media (min-width: 768px) {
