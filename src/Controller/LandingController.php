@@ -124,6 +124,8 @@ class LandingController extends AbstractController
 
         $dynamicSections = $contentProvider->getDynamicSections();
 
+        $teamMembers = $contentProvider->getTeamMembers();
+
         $socialLinks = $this->buildSocialLinks($settings);
 
         return $this->render('landing/index.html.twig', [
@@ -135,6 +137,7 @@ class LandingController extends AbstractController
             'errors' => $errors,
             'settings' => $settings,
             'dynamicSections' => $dynamicSections,
+            'teamMembers' => $teamMembers,
             'heroVideoEmbed' => $this->buildYoutubeEmbed($settings->getHeroVideoUrl()),
             'socialLinks' => $socialLinks,
         ]);

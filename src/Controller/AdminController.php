@@ -13,6 +13,7 @@ use App\Repository\VisitRepository;
 use App\Entity\EventHighlight;
 use App\Entity\DynamicSection;
 use App\Entity\ServiceItem;
+use App\Entity\TeamMember;
 use App\Entity\Testimonial;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -651,6 +652,95 @@ class AdminController extends AbstractController
 
         return $this->render('admin/content_events.html.twig', [
             'events' => $contentProvider->getEvents(),
+            'settings' => $settingsProvider->getSettings(),
+        ]);
+    }
+
+    #[Route('/admin/contenido/team', name: 'app_admin_content_team', methods: ['GET', 'POST'])]
+    public function contentTeam(
+        Request $request,
+        ContentProvider $contentProvider,
+        EntityManagerInterface $entityManager,
+        SettingsProvider $settingsProvider,
+    ): Response {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+
+        $message = null;
+        $errors = [];
+
+        if ($request->isMethod('POST')) {
+            $action = (string) $request->request->get('action');
+
+            if ($action === 'add_team_member') {
+                $name = trim((string) $request->request->get('team_member_name'));
+                $role = trim((string) $request->request->get('team_member_role'));
+                $handle = trim((string) $request->request->get('team_member_handle'));
+
+                if ($name === '' || $role === '') {
+                    $errors[] = 'Completá el nombre y el rol del integrante.';
+                }
+
+                if (empty($errors)) {
+                    $member = (new TeamMember())
+                        ->setName($name)
+                        ->setRole($role)
+                        ->setHandle($handle !== '' ? $handle : null)
+                        ->setPosition($contentProvider->nextTeamMemberPosition());
+
+                    $entityManager->persist($member);
+                    $entityManager->flush();
+                    $message = 'Integrante agregado.';
+                }
+            }
+
+            if ($action === 'edit_team_member') {
+                $id = (int) $request->request->get('team_member_id');
+                $name = trim((string) $request->request->get('team_member_name'));
+                $role = trim((string) $request->request->get('team_member_role'));
+                $handle = trim((string) $request->request->get('team_member_handle'));
+
+                if ($name === '' || $role === '') {
+                    $errors[] = 'Completá el nombre y el rol del integrante.';
+                }
+
+                $member = $entityManager->getRepository(TeamMember::class)->find($id);
+                if (!$member) {
+                    $errors[] = 'No encontramos el integrante a editar.';
+                }
+
+                if (empty($errors) && $member) {
+                    $member
+                        ->setName($name)
+                        ->setRole($role)
+                        ->setHandle($handle !== '' ? $handle : null);
+                    $entityManager->flush();
+                    $message = 'Integrante actualizado.';
+                }
+            }
+
+            if ($action === 'delete_team_member') {
+                $id = (int) $request->request->get('team_member_id');
+                $member = $entityManager->getRepository(TeamMember::class)->find($id);
+                if ($member) {
+                    $entityManager->remove($member);
+                    $entityManager->flush();
+                    $message = 'Integrante eliminado.';
+                }
+            }
+
+            if ($message) {
+                $this->addFlash('success', $message);
+            }
+
+            if (!empty($errors)) {
+                $this->addFlash('error_list', $errors);
+            }
+
+            return $this->redirectToRoute('app_admin_content_team');
+        }
+
+        return $this->render('admin/content_team.html.twig', [
+            'teamMembers' => $contentProvider->getTeamMembers(),
             'settings' => $settingsProvider->getSettings(),
         ]);
     }

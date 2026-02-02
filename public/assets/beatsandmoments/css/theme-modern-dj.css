@@ -105,24 +105,28 @@
   font-size: 14px;
   padding: 10px 12px;
   border-radius: 0;
-  transition: background .18s ease, color .18s ease, transform .18s ease;
+  transition: color .18s ease, transform .18s ease;
+  border: none;
+  background: transparent;
 }
 
 .bm-nav a:hover {
   color: #fff;
-  background: rgba(255,255,255,0.08);
+  background: transparent;
 }
 
 .bm-nav a.accent {
-  background: #fff;
-  color: #0b0b0b;
+  background: transparent;
+  color: #fff;
   border-radius: 0;
   padding: 10px 16px;
+  border: none;
+  font-weight: 600;
 }
 
 .bm-nav a.accent:hover {
-  background: #fff;
-  color: #0b0b0b;
+  background: transparent;
+  color: #fff;
 }
 
 /* Menú desktop visible desde md */
@@ -209,8 +213,8 @@
   display: block;
   padding: 12px 12px;
   border-radius: 0;
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.06);
+  background: transparent;
+  border: none;
   color: var(--bm-text);
 }
 
@@ -234,7 +238,7 @@
   }
 
   .bm-nav a:hover {
-    background: rgba(255,255,255,0.08);
+    background: transparent;
   }
 }
 
@@ -248,11 +252,11 @@
     flex-direction: column;
     gap: 8px;
     padding: 16px 18px 18px;
-    background: rgba(7,7,7,0.95);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border-bottom: 1px solid rgba(255,255,255,0.08);
-    box-shadow: var(--bm-shadow);
+  background: rgba(7,7,7,0.95);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: none;
+  box-shadow: var(--bm-shadow);
     transform-origin: top;
     animation: bmDrop .16s ease-out;
   }
@@ -291,18 +295,18 @@
 
 /* CARDS / SUPERFICIES */
 .bm-card {
-  background: var(--bm-surface);
-  border: 1px solid var(--bm-border);
+  background: transparent;
+  border: none;
   border-radius: var(--bm-radius);
-  box-shadow: 0 0 0 rgba(0,0,0,0);
-  transition: transform .2s ease, background .2s ease, box-shadow .2s ease, border-color .2s ease;
+  box-shadow: none;
+  transition: transform .2s ease;
 }
 
 .bm-card:hover {
   transform: translateY(-2px);
-  background: rgba(255,255,255,0.06);
-  border-color: var(--bm-border-2);
-  box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .bm-card__inner { padding: 18px; }
@@ -322,23 +326,21 @@
   font-weight: 600;
   font-size: 14px;
   cursor: pointer;
-  transition: transform .16s ease, background .16s ease, border-color .16s ease;
+  transition: transform .16s ease, border-color .16s ease;
 }
 
 .bm-btn:hover {
   transform: translateY(-1px);
-  background: rgba(255,255,255,0.16);
   border-color: rgba(255,255,255,0.3);
 }
 
 .bm-btn--primary {
-  background: #fff;
-  color: #0b0b0b;
+  background: transparent;
+  color: #fff;
   border-color: #fff;
 }
 
 .bm-btn--primary:hover {
-  background: #fff;
   border-color: #fff;
 }
 
@@ -349,7 +351,7 @@
 }
 
 .bm-btn--outline:hover {
-  background: rgba(255,255,255,0.12);
+  background: transparent;
 }
 
 /* GRIDS (aplicar con clases en wrappers existentes si corresponde) */
@@ -404,9 +406,15 @@
 .bm-theme .hero-content {
   position: relative;
   z-index: 2;
-  max-width: 780px;
+  max-width: 100%;
   text-align: center;
   padding: 80px 0 60px;
+}
+
+.bm-theme .hero-content > *:not(.stats) {
+  max-width: 780px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .bm-theme .hero-content .eyebrow {
@@ -435,11 +443,13 @@
   gap: 24px;
   margin-top: 56px;
   text-align: center;
+  width: 100%;
+  max-width: 100%;
 }
 
 .bm-theme .stats div {
-  background: var(--bm-surface-2);
-  border: 1px solid var(--bm-border);
+  background: transparent;
+  border: none;
   border-radius: 0;
   padding: 16px;
 }
@@ -460,12 +470,12 @@
 }
 
 .bm-theme .section {
-  border-bottom: 1px solid rgba(255,255,255,0.06);
+  border-bottom: none;
 }
 
 .bm-theme .section.muted {
-  background: #0b0b0b;
-  border-top: 1px solid rgba(255,255,255,0.06);
+  background: transparent;
+  border-top: none;
 }
 
 .bm-theme .section-header .eyebrow {
@@ -479,8 +489,8 @@
 .bm-theme .dynamic-card,
 .bm-theme .panel,
 .bm-theme .form-panel {
-  background: var(--bm-surface);
-  border: 1px solid var(--bm-border);
+  background: transparent;
+  border: none;
   border-radius: 0;
 }
 
@@ -499,16 +509,16 @@
 
 .bm-theme .badge {
   border-radius: 0;
-  background: var(--bm-surface-2);
+  background: transparent;
   color: #fff;
-  border: 1px solid var(--bm-border);
+  border: none;
 }
 
 .bm-theme .bullet {
   border-radius: 0;
-  background: var(--bm-surface-2);
+  background: transparent;
   color: #fff;
-  border: 1px solid var(--bm-border);
+  border: none;
 }
 
 .bm-theme .author {
@@ -542,4 +552,48 @@
   border-radius: 0;
   padding: 10px 18px;
   box-shadow: 0 14px 30px rgba(0,0,0,0.4);
+}
+
+.bm-team-grid {
+  display: grid;
+  gap: 0;
+}
+
+@media (min-width: 768px) {
+  .bm-team-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.bm-team-card {
+  padding: 28px 20px;
+  border-left: 1px solid rgba(255,255,255,0.12);
+}
+
+.bm-team-card:first-child {
+  border-left: none;
+}
+
+.bm-team-initial {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 18px;
+  color: #fff;
+}
+
+.bm-team-name {
+  font-weight: 700;
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+
+.bm-team-role {
+  color: var(--bm-muted);
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.bm-team-handle {
+  color: rgba(255,255,255,0.7);
+  font-size: 13px;
 }

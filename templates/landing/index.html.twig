@@ -85,6 +85,7 @@
             <a href="#momentos">Momentos</a>
             <a href="#eventos">Eventos</a>
             <a href="#testimonios">Testimonios</a>
+            <a href="#team">Team</a>
             <a class="accent" href="#contacto">Contacto</a>
         </nav>
     </div>
@@ -101,7 +102,6 @@
         <div class="grid services container bm-container bm-grid bm-grid--3">
             {% for service in services %}
                 <article class="card bm-card">
-                    <div class="icon">{{ service.icon }}</div>
                     <h3>{{ service.title }}</h3>
                     <p>{{ service.description }}</p>
                 </article>
@@ -205,6 +205,30 @@
                     <p class="quote">“{{ testimonial.quote }}”</p>
                     <p class="author">{{ testimonial.name }}</p>
                 </article>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section id="team" class="section bm-section" data-animate>
+        <div class="section-header container bm-container">
+            <p class="eyebrow">Our team</p>
+            <h2>Resident Artists</h2>
+        </div>
+        <div class="bm-team-grid container bm-container">
+            {% for member in teamMembers %}
+                {% set handle = member.handle %}
+                <article class="bm-team-card">
+                    <div class="bm-team-initial">{{ member.name|slice(0, 1)|upper }}</div>
+                    <div class="bm-team-name">{{ member.name }}</div>
+                    <div class="bm-team-role">{{ member.role }}</div>
+                    {% if handle %}
+                        <div class="bm-team-handle">
+                            {{ handle starts with('@') ? handle : '@' ~ handle }}
+                        </div>
+                    {% endif %}
+                </article>
+            {% else %}
+                <p class="muted">No hay integrantes cargados aún.</p>
             {% endfor %}
         </div>
     </section>

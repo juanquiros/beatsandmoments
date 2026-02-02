@@ -1,0 +1,110 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Team | Beats and Moments{% endblock %}
+
+{% block body %}
+    <div class="page-shell admin-shell">
+        <header class="admin-header">
+            <div>
+                <p class="eyebrow">Contenido</p>
+                <h1>Team</h1>
+                <p class="muted">Editá integrantes del equipo que se muestran en la landing.</p>
+            </div>
+            <div class="admin-actions">
+                <a class="btn ghost" href="{{ path('app_admin_content') }}">Volver a contenidos</a>
+                <a class="btn secondary" href="{{ path('app_admin_dashboard') }}">Panel</a>
+                <form method="post" action="{{ path('app_logout') }}">
+                    <button class="btn secondary" type="submit">Cerrar sesión</button>
+                </form>
+            </div>
+        </header>
+
+        {% for flash in app.flashes('success') %}
+            <div class="alert success">{{ flash }}</div>
+        {% endfor %}
+        {% for flashErrors in app.flashes('error_list') %}
+            <div class="alert error">
+                <ul>
+                    {% for error in flashErrors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endfor %}
+        {% for flash in app.flashes('error') %}
+            <div class="alert error">{{ flash }}</div>
+        {% endfor %}
+
+        <section class="panel-card form-panel">
+            <div class="panel-card__content">
+                <div class="panel-header">
+                    <div>
+                        <p class="eyebrow">Team</p>
+                        <h3>Resident Artists</h3>
+                    </div>
+                    <div class="muted">Se muestran en la sección Team de la landing.</div>
+                </div>
+                <div class="pill-list">
+                    {% for member in teamMembers %}
+                        <div class="pill">
+                            <div class="pill__body">
+                                <strong>{{ member.name }}</strong>
+                                <small>{{ member.role }}</small>
+                                {% if member.handle %}
+                                    <small class="muted">{{ member.handle }}</small>
+                                {% endif %}
+                            </div>
+                            <div class="pill__actions">
+                                <form method="post">
+                                    <input type="hidden" name="action" value="delete_team_member">
+                                    <input type="hidden" name="team_member_id" value="{{ member.id }}">
+                                    <button type="submit" class="btn ghost">Eliminar</button>
+                                </form>
+                            </div>
+                        </div>
+                        <form method="post" class="form-grid">
+                            <input type="hidden" name="action" value="edit_team_member">
+                            <input type="hidden" name="team_member_id" value="{{ member.id }}">
+                            <div class="field">
+                                <label for="team_member_name_{{ member.id }}">Nombre</label>
+                                <input id="team_member_name_{{ member.id }}" name="team_member_name" type="text" value="{{ member.name }}" required>
+                            </div>
+                            <div class="field">
+                                <label for="team_member_role_{{ member.id }}">Rol</label>
+                                <input id="team_member_role_{{ member.id }}" name="team_member_role" type="text" value="{{ member.role }}" required>
+                            </div>
+                            <div class="field">
+                                <label for="team_member_handle_{{ member.id }}">Usuario</label>
+                                <input id="team_member_handle_{{ member.id }}" name="team_member_handle" type="text" value="{{ member.handle }}">
+                            </div>
+                            <div class="panel-card__actions">
+                                <button class="btn secondary" type="submit">Guardar cambios</button>
+                            </div>
+                        </form>
+                    {% else %}
+                        <p class="muted">No hay integrantes cargados aún.</p>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="panel-divider"></div>
+            <form method="post" class="form-grid">
+                <input type="hidden" name="action" value="add_team_member">
+                <div class="field">
+                    <label for="team_member_name">Nombre</label>
+                    <input id="team_member_name" name="team_member_name" type="text" placeholder="Max Rhythm" required>
+                </div>
+                <div class="field">
+                    <label for="team_member_role">Rol</label>
+                    <input id="team_member_role" name="team_member_role" type="text" placeholder="House / Techno" required>
+                </div>
+                <div class="field">
+                    <label for="team_member_handle">Usuario</label>
+                    <input id="team_member_handle" name="team_member_handle" type="text" placeholder="maxrhythm">
+                </div>
+                <div class="panel-card__actions">
+                    <button class="btn primary" type="submit">Agregar integrante</button>
+                </div>
+            </form>
+        </section>
+    </div>
+{% endblock %}

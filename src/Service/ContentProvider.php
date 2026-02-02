@@ -5,10 +5,12 @@ namespace App\Service;
 use App\Entity\EventHighlight;
 use App\Entity\DynamicSection;
 use App\Entity\ServiceItem;
+use App\Entity\TeamMember;
 use App\Entity\Testimonial;
 use App\Repository\EventHighlightRepository;
 use App\Repository\DynamicSectionRepository;
 use App\Repository\ServiceItemRepository;
+use App\Repository\TeamMemberRepository;
 use App\Repository\TestimonialRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -19,6 +21,7 @@ class ContentProvider
         private readonly TestimonialRepository $testimonialRepository,
         private readonly EventHighlightRepository $eventRepository,
         private readonly DynamicSectionRepository $dynamicSectionRepository,
+        private readonly TeamMemberRepository $teamMemberRepository,
         private readonly EntityManagerInterface $entityManager,
     ) {
     }
@@ -73,13 +76,27 @@ class ContentProvider
         return $this->dynamicSectionRepository->findBy([], ['position' => 'ASC', 'id' => 'ASC']);
     }
 
+    /**
+     * @return TeamMember[]
+     */
+    public function getTeamMembers(): array
+    {
+        $members = $this->teamMemberRepository->findBy([], ['position' => 'ASC', 'id' => 'ASC']);
+
+        if ($members === []) {
+            $members = $this->seedTeamMembers();
+        }
+
+        return $members;
+    }
+
     private function seedServices(): array
     {
         $defaults = [
-            ['title' => 'DJ sets a medida', 'description' => 'Curaduría musical personalizada para cada tipo de evento: bodas, corporativos, cumpleaños y más.', 'icon' => '🎧'],
-            ['title' => 'Equipos de sonido premium', 'description' => 'Line arrays, subwoofers, mixers y microfonía profesional con técnicos especializados.', 'icon' => '🔊'],
-            ['title' => 'Iluminación y ambientación', 'description' => 'Luces robóticas, ambientación LED y efectos especiales para acompañar cada momento.', 'icon' => '✨'],
-            ['title' => 'Cobertura integral', 'description' => 'Transporte, armado, pruebas de sonido y operación en vivo incluidos en cada producción.', 'icon' => '🚚'],
+            ['title' => 'DJ sets a medida', 'description' => 'Curaduría musical personalizada para cada tipo de evento: bodas, corporativos, cumpleaños y más.', 'icon' => ''],
+            ['title' => 'Equipos de sonido premium', 'description' => 'Line arrays, subwoofers, mixers y microfonía profesional con técnicos especializados.', 'icon' => ''],
+            ['title' => 'Iluminación y ambientación', 'description' => 'Luces robóticas, ambientación LED y efectos especiales para acompañar cada momento.', 'icon' => ''],
+            ['title' => 'Cobertura integral', 'description' => 'Transporte, armado, pruebas de sonido y operación en vivo incluidos en cada producción.', 'icon' => ''],
         ];
 
         $entities = [];
@@ -88,6 +105,32 @@ class ContentProvider
                 ->setTitle($service['title'])
                 ->setDescription($service['description'])
                 ->setIcon($service['icon'])
+                ->setPosition($index);
+
+            $this->entityManager->persist($entity);
+            $entities[] = $entity;
+        }
+
+        $this->entityManager->flush();
+
+        return $entities;
+    }
+
+    private function seedTeamMembers(): array
+    {
+        $defaults = [
+            ['name' => 'Max Rhythm', 'role' => 'House / Techno', 'handle' => 'maxrhythm'],
+            ['name' => 'Luna Wave', 'role' => 'Deep House', 'handle' => 'lunawave'],
+            ['name' => 'Echo Base', 'role' => 'Progressive', 'handle' => 'echobase'],
+            ['name' => 'Nova Sound', 'role' => 'EDM / Festival', 'handle' => 'novasound'],
+        ];
+
+        $entities = [];
+        foreach ($defaults as $index => $member) {
+            $entity = (new TeamMember())
+                ->setName($member['name'])
+                ->setRole($member['role'])
+                ->setHandle($member['handle'])
                 ->setPosition($index);
 
             $this->entityManager->persist($entity);
@@ -166,5 +209,10 @@ class ContentProvider
     public function nextDynamicSectionPosition(): int
     {
         return $this->dynamicSectionRepository->findMaxPosition() + 1;
+    }
+
+    public function nextTeamMemberPosition(): int
+    {
+        return $this->teamMemberRepository->findMaxPosition() + 1;
     }
 }
