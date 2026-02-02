@@ -81,13 +81,7 @@ class ContentProvider
      */
     public function getTeamMembers(): array
     {
-        $members = $this->teamMemberRepository->findBy([], ['position' => 'ASC', 'id' => 'ASC']);
-
-        if ($members === []) {
-            $members = $this->seedTeamMembers();
-        }
-
-        return $members;
+        return $this->teamMemberRepository->findBy([], ['position' => 'ASC', 'id' => 'ASC']);
     }
 
     private function seedServices(): array
@@ -116,31 +110,6 @@ class ContentProvider
         return $entities;
     }
 
-    private function seedTeamMembers(): array
-    {
-        $defaults = [
-            ['name' => 'Max Rhythm', 'role' => 'House / Techno', 'handle' => 'maxrhythm'],
-            ['name' => 'Luna Wave', 'role' => 'Deep House', 'handle' => 'lunawave'],
-            ['name' => 'Echo Base', 'role' => 'Progressive', 'handle' => 'echobase'],
-            ['name' => 'Nova Sound', 'role' => 'EDM / Festival', 'handle' => 'novasound'],
-        ];
-
-        $entities = [];
-        foreach ($defaults as $index => $member) {
-            $entity = (new TeamMember())
-                ->setName($member['name'])
-                ->setRole($member['role'])
-                ->setHandle($member['handle'])
-                ->setPosition($index);
-
-            $this->entityManager->persist($entity);
-            $entities[] = $entity;
-        }
-
-        $this->entityManager->flush();
-
-        return $entities;
-    }
 
     private function seedTestimonials(): array
     {

@@ -69,14 +69,14 @@
                                 <label for="team_member_name_{{ member.id }}">Nombre</label>
                                 <input id="team_member_name_{{ member.id }}" name="team_member_name" type="text" value="{{ member.name }}" required>
                             </div>
-                            <div class="field">
-                                <label for="team_member_role_{{ member.id }}">Rol</label>
-                                <input id="team_member_role_{{ member.id }}" name="team_member_role" type="text" value="{{ member.role }}" required>
-                            </div>
-                            <div class="field">
-                                <label for="team_member_handle_{{ member.id }}">Usuario</label>
-                                <input id="team_member_handle_{{ member.id }}" name="team_member_handle" type="text" value="{{ member.handle }}">
-                            </div>
+                <div class="field">
+                    <label for="team_member_role_{{ member.id }}">Genero musical</label>
+                    <input id="team_member_role_{{ member.id }}" name="team_member_role" type="text" value="{{ member.role }}" required>
+                </div>
+                <div class="field">
+                    <label for="team_member_handle_{{ member.id }}">Instagram</label>
+                    <input id="team_member_handle_{{ member.id }}" name="team_member_handle" type="text" value="{{ member.handle }}">
+                </div>
                             <div class="panel-card__actions">
                                 <button class="btn secondary" type="submit">Guardar cambios</button>
                             </div>
@@ -94,11 +94,11 @@
                     <input id="team_member_name" name="team_member_name" type="text" placeholder="Max Rhythm" required>
                 </div>
                 <div class="field">
-                    <label for="team_member_role">Rol</label>
+                    <label for="team_member_role">Genero musical</label>
                     <input id="team_member_role" name="team_member_role" type="text" placeholder="House / Techno" required>
                 </div>
                 <div class="field">
-                    <label for="team_member_handle">Usuario</label>
+                    <label for="team_member_handle">Instagram</label>
                     <input id="team_member_handle" name="team_member_handle" type="text" placeholder="maxrhythm">
                 </div>
                 <div class="panel-card__actions">

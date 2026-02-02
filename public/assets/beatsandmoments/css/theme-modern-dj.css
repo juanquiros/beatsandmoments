@@ -10,7 +10,7 @@
   --bm-shadow: 0 18px 50px rgba(0,0,0,0.6);
   --bm-radius: 0;
   --bm-radius-sm: 0;
-  --bm-max: 100%;
+  --bm-max: 1200px;
   --bm-header-h: 72px;
   --bm-gap: 32px;
 }
