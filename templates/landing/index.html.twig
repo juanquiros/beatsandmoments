@@ -295,12 +295,13 @@
             <a href="#team">Team</a>
             <a href="#contacto">Contacto</a>
         </div>
-        <div class="bm-footer__social">
+            <div class="bm-footer__social">
             <p class="bm-footer__label">Social</p>
             <div class="bm-footer__social-links">
                 {% for social in socialLinks %}
                     <a href="{{ social.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ social.label }}">
                         <span aria-hidden="true">{{ socialIcons[social.type]|raw }}</span>
+                        <span class="bm-footer__social-name">{{ social.label }}</span>
                     </a>
                 {% endfor %}
             </div>

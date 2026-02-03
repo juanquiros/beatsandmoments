@@ -86,6 +86,7 @@
                     {% for social in socialLinks %}
                         <a href="{{ social.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ social.label }}">
                             <span aria-hidden="true">{{ socialIcons[social.type]|raw }}</span>
+                            <span class="bm-footer__social-name">{{ social.label }}</span>
                         </a>
                     {% endfor %}
                 </div>
