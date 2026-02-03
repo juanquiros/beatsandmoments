@@ -582,6 +582,7 @@
 .bm-team-card {
   padding: 28px 20px;
   border-left: 1px solid rgba(255,255,255,0.12);
+  text-align: center;
 }
 
 .bm-team-card:first-child {
@@ -610,6 +611,9 @@
 .bm-team-handle {
   color: rgba(255,255,255,0.7);
   font-size: 13px;
+  display: inline-flex;
+  justify-content: center;
+  gap: 6px;
 }
 
 .bm-footer {

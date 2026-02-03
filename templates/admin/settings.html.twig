@@ -164,3 +164,21 @@
         </div>
     </div>
 {% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="https://cdn.tiny.cloud/1/no-api-key/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.tinymce) {
+                tinymce.init({
+                    selector: '#privacy_policy, #terms_of_service',
+                    menubar: false,
+                    height: 260,
+                    plugins: 'link lists',
+                    toolbar: 'undo redo | bold italic underline | bullist numlist | link | removeformat',
+                });
+            }
+        });
+    </script>
+{% endblock %}
