@@ -85,7 +85,7 @@
             <a href="#momentos">Momentos</a>
             <a href="#eventos">Eventos</a>
             <a href="#testimonios">Testimonios</a>
-            <a href="#team">Team</a>
+            {% if teamMembers %}<a href="#team">Team</a>{% endif %}
             <a href="{{ path('app_privacy_policy') }}">Privacy Policy</a>
             <a href="{{ path('app_terms_of_service') }}">Terms of Service</a>
             <a class="accent" href="#contacto">Contacto</a>
@@ -211,30 +211,30 @@
         </div>
     </section>
 
-    <section id="team" class="section bm-section" data-animate>
-        <div class="section-header container bm-container">
-            <p class="eyebrow">Our team</p>
-            <h2>Resident Artists</h2>
-        </div>
-        <div class="bm-team-grid container bm-container">
-            {% for member in teamMembers %}
-                {% set handle = member.handle %}
-                <article class="bm-team-card">
-                    <div class="bm-team-initial">{{ member.name|slice(0, 1)|upper }}</div>
-                    <div class="bm-team-name">{{ member.name }}</div>
-                    <div class="bm-team-role">{{ member.role }}</div>
-                    {% if handle %}
-                        {% set instagramHandle = handle starts with('@') ? handle|slice(1) : handle %}
-                        <a class="bm-team-handle" href="https://www.instagram.com/{{ instagramHandle }}" target="_blank" rel="noopener noreferrer">
-                            {{ handle starts with('@') ? handle : '@' ~ handle }}
-                        </a>
-                    {% endif %}
-                </article>
-            {% else %}
-                <p class="muted">No hay integrantes cargados aún.</p>
-            {% endfor %}
-        </div>
-    </section>
+    {% if teamMembers %}
+        <section id="team" class="section bm-section" data-animate>
+            <div class="section-header container bm-container">
+                <p class="eyebrow">Our team</p>
+                <h2>Resident Artists</h2>
+            </div>
+            <div class="bm-team-grid container bm-container">
+                {% for member in teamMembers %}
+                    {% set handle = member.handle %}
+                    <article class="bm-team-card">
+                        <div class="bm-team-initial">{{ member.name|slice(0, 1)|upper }}</div>
+                        <div class="bm-team-name">{{ member.name }}</div>
+                        <div class="bm-team-role">{{ member.role }}</div>
+                        {% if handle %}
+                            {% set instagramHandle = handle starts with('@') ? handle|slice(1) : handle %}
+                            <a class="bm-team-handle" href="https://www.instagram.com/{{ instagramHandle }}" target="_blank" rel="noopener noreferrer">
+                                {{ handle starts with('@') ? handle : '@' ~ handle }}
+                            </a>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
 
     <section id="contacto" class="section contact bm-section" data-animate>
         <div class="container split bm-container bm-grid bm-grid--2">
@@ -292,7 +292,7 @@
             <p class="bm-footer__label">Navigation</p>
             <a href="#servicios">Servicios</a>
             <a href="#eventos">Eventos</a>
-            <a href="#team">Team</a>
+            {% if teamMembers %}<a href="#team">Team</a>{% endif %}
             <a href="#contacto">Contacto</a>
         </div>
             <div class="bm-footer__social">
