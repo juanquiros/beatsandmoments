@@ -508,6 +508,10 @@
   border-radius: 0;
 }
 
+.bm-theme .dynamic-card__media img {
+  border-radius: 2.5em;
+}
+
 .bm-theme .card {
   padding: 20px;
 }
