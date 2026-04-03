@@ -10,6 +10,9 @@
 {% block javascripts %}
     {{ parent() }}
     <script defer src="{{ asset('assets/beatsandmoments/js/theme-modern-dj.js') }}"></script>
+    {% if recaptchaSiteKey %}
+        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    {% endif %}
 {% endblock %}
 
 {% block body %}
@@ -272,6 +275,11 @@
                         <label for="message">¿Qué necesitás?</label>
                         <textarea id="message" name="message" rows="4" placeholder="Contanos el estilo, cantidad de invitados, lugar..." required>{{ formData.message }}</textarea>
                     </div>
+                    {% if recaptchaSiteKey %}
+                        <div class="field">
+                            <div class="g-recaptcha" data-sitekey="{{ recaptchaSiteKey }}"></div>
+                        </div>
+                    {% endif %}
                     <button class="btn primary bm-btn bm-btn--primary" type="submit">Enviar mensaje</button>
                     <p class="form-footnote">También podés escribirnos directo a Instagram o WhatsApp.</p>
                 </form>
