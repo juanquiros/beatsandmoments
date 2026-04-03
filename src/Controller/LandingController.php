@@ -15,13 +15,25 @@ use Symfony\Component\HttpFoundation\Response;
 use App\Service\MailerGateway;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class LandingController extends AbstractController
 {
     #[Route('/', name: 'app_landing', methods: ['GET', 'POST'])]
-    public function __invoke(Request $request, EntityManagerInterface $entityManager, SettingsProvider $settingsProvider, ContentProvider $contentProvider, MailerGateway $mailerGateway, #[Autowire(env: 'MAILER_FROM')] string $mailerFrom): Response
+    public function __invoke(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        SettingsProvider $settingsProvider,
+        ContentProvider $contentProvider,
+        MailerGateway $mailerGateway,
+        HttpClientInterface $httpClient,
+        #[Autowire(env: 'MAILER_FROM')] string $mailerFrom,
+        #[Autowire('%env(default::GOOGLE_RECAPTCHA_SITE_KEY)%')] string $recaptchaSiteKey,
+        #[Autowire('%env(default::GOOGLE_RECAPTCHA_SECRET)%')] string $recaptchaSecret
+    ): Response
     {
         $settings = $settingsProvider->getSettings();
+        $hasRecaptcha = $recaptchaSiteKey !== '' && $recaptchaSecret !== '';
 
         $visit = new Visit();
         $visit->setSource($this->resolveSource($request));
@@ -54,6 +66,14 @@ class LandingController extends AbstractController
 
             if ($formData['message'] === '') {
                 $errors[] = 'Contanos qué necesitás para tu evento.';
+            }
+
+            if ($hasRecaptcha) {
+                $recaptchaToken = trim((string) $request->request->get('g-recaptcha-response'));
+
+                if ($recaptchaToken === '' || !$this->verifyRecaptcha($httpClient, $recaptchaSecret, $recaptchaToken, $request->getClientIp())) {
+                    $errors[] = 'Validá el captcha para enviar tu consulta.';
+                }
             }
 
             if (!$errors) {
@@ -140,6 +160,7 @@ class LandingController extends AbstractController
             'teamMembers' => $teamMembers,
             'heroVideoEmbed' => $this->buildYoutubeEmbed($settings->getHeroVideoUrl()),
             'socialLinks' => $socialLinks,
+            'recaptchaSiteKey' => $hasRecaptcha ? $recaptchaSiteKey : null,
         ]);
     }
 
@@ -243,6 +264,34 @@ class LandingController extends AbstractController
         }
 
         return $links;
+    }
+
+    private function verifyRecaptcha(HttpClientInterface $httpClient, string $secret, string $token, ?string $clientIp): bool
+    {
+        try {
+            $payload = [
+                'secret' => $secret,
+                'response' => $token,
+            ];
+
+            if ($clientIp !== null && $clientIp !== '') {
+                $payload['remoteip'] = $clientIp;
+            }
+
+            $response = $httpClient->request('POST', 'https://www.google.com/recaptcha/api/siteverify', [
+                'body' => $payload,
+            ]);
+
+            if ($response->getStatusCode() !== 200) {
+                return false;
+            }
+
+            $data = $response->toArray(false);
+
+            return isset($data['success']) && $data['success'] === true;
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     private function resolveSource(Request $request): string
