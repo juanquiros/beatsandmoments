@@ -1,0 +1,67 @@
+# docker compose -f compose.prod.yaml --env-file .env.prod.local up -d --build
+name: beatsandmoments
+
+services:
+  db:
+    image: mariadb:10.11
+    container_name: beatsandmoments-db
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: beatsandmoments
+      MARIADB_USER: beatsandmoments
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD}
+      MARIADB_RANDOM_ROOT_PASSWORD: 1
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+    mem_limit: 384m
+    networks: [internal]
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+    image: beatsandmoments-app
+    container_name: beatsandmoments-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_ENV: prod
+      APP_DEBUG: 0
+      APP_SECRET: ${APP_SECRET:?Falta APP_SECRET}
+      APP_HOST: ${APP_HOST:-beatsandmoments.com.ar}
+      DEFAULT_URI: https://${APP_HOST:-beatsandmoments.com.ar}
+      # DB_PASSWORD va dentro de una URL: usar solo letras y números
+      DATABASE_URL: mysql://beatsandmoments:${DB_PASSWORD}@db:3306/beatsandmoments?serverVersion=10.11.2-MariaDB&charset=utf8mb4
+      MAILER_DSN: ${MAILER_DSN:?Falta MAILER_DSN}
+      MAILER_FROM: ${MAILER_FROM:-no-reply@beatsandmoments.com.ar}
+      OUTLOOK_CLIENT_ID: ${OUTLOOK_CLIENT_ID:-}
+      OUTLOOK_CLIENT_SECRET: ${OUTLOOK_CLIENT_SECRET:-}
+      OUTLOOK_TENANT_ID: ${OUTLOOK_TENANT_ID:-consumers}
+      GOOGLE_RECAPTCHA_SITE_KEY: ${GOOGLE_RECAPTCHA_SITE_KEY:-}
+      GOOGLE_RECAPTCHA_SECRET: ${GOOGLE_RECAPTCHA_SECRET:-}
+      SYMFONY_TRUSTED_HOSTS: ^(www\.)?beatsandmoments\.com\.ar$$
+      # Red interna de Docker (Nginx Proxy Manager) + rangos de Cloudflare: https://www.cloudflare.com/ips/
+      SYMFONY_TRUSTED_PROXIES: private_ranges,173.245.48.0/20,103.21.244.0/22,103.22.200.0/22,103.31.4.0/22,141.101.64.0/18,108.162.192.0/18,190.93.240.0/20,188.114.96.0/20,197.234.240.0/22,198.41.128.0/17,162.158.0.0/15,104.16.0.0/13,104.24.0.0/14,172.64.0.0/13,131.0.72.0/22,2400:cb00::/32,2606:4700::/32,2803:f800::/32,2405:b500::/32,2405:8100::/32,2a06:98c0::/29,2c0f:f248::/32
+    volumes:
+      - uploads:/var/www/html/public/uploads
+      - media:/var/www/html/public/media
+    mem_limit: 512m
+    networks: [internal, proxy]
+
+volumes:
+  db:
+  uploads:
+  media:
+
+networks:
+  internal:
+  # Red compartida con Nginx Proxy Manager
+  proxy:
+    external: true

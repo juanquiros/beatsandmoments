@@ -44,8 +44,6 @@
                 <a href="{{ path('app_landing') }}#servicios">Servicios</a>
                 <a href="{{ path('app_landing') }}#momentos">Momentos</a>
                 <a href="{{ path('app_landing') }}#eventos">Eventos</a>
-                <a href="{{ path('app_landing') }}#testimonios">Testimonios</a>
-                <a href="{{ path('app_landing') }}#team">Team</a>
                 <a class="accent" href="{{ path('app_landing') }}#contacto">Contacto</a>
             </nav>
         </div>
@@ -57,7 +55,8 @@
                 <h1>Términos de servicio</h1>
                 {% if settings.termsOfService %}
                     <div class="policy-content">
-                        {{ settings.termsOfService|nl2br }}
+                        {# Con editor viene HTML; si es texto simple se respetan los saltos de línea #}
+                        {{ (settings.termsOfService matches '/<[a-z][^>]*>/i' ? settings.termsOfService : settings.termsOfService|e|nl2br)|sanitize_html('legal') }}
                     </div>
                 {% else %}
                     <p class="muted">Aún no se configuraron los términos de servicio.</p>
@@ -74,14 +73,13 @@
                 {% endif %}
             </div>
             <div class="bm-footer__nav">
-                <p class="bm-footer__label">Navigation</p>
+                <p class="bm-footer__label">Navegación</p>
                 <a href="{{ path('app_landing') }}#servicios">Servicios</a>
                 <a href="{{ path('app_landing') }}#eventos">Eventos</a>
-                <a href="{{ path('app_landing') }}#team">Team</a>
                 <a href="{{ path('app_landing') }}#contacto">Contacto</a>
             </div>
             <div class="bm-footer__social">
-                <p class="bm-footer__label">Social</p>
+                <p class="bm-footer__label">Redes</p>
                 <div class="bm-footer__social-links">
                     {% for social in socialLinks %}
                         <a href="{{ social.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ social.label }}">
@@ -93,10 +91,10 @@
             </div>
         </div>
         <div class="bm-footer__bottom bm-container">
-            <span>© {{ "now"|date("Y") }} {{ settings.title ?? 'Beats and Moments' }}. All rights reserved.</span>
+            <span>© {{ "now"|date("Y") }} {{ settings.title ?? 'Beats and Moments' }}. Todos los derechos reservados.</span>
             <div class="bm-footer__legal">
-                <a href="{{ path('app_privacy_policy') }}">Privacy Policy</a>
-                <a href="{{ path('app_terms_of_service') }}">Terms of Service</a>
+                <a href="{{ path('app_privacy_policy') }}">Política de privacidad</a>
+                <a href="{{ path('app_terms_of_service') }}">Términos de servicio</a>
             </div>
         </div>
     </footer>

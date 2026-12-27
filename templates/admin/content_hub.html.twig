@@ -14,6 +14,7 @@
                 <a class="btn ghost" href="{{ path('app_admin_dashboard') }}">Volver al panel</a>
                 <a class="btn secondary" href="{{ path('app_admin_settings') }}">Configurar sitio</a>
                 <form method="post" action="{{ path('app_logout') }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}" data-controller="csrf-protection">
                     <button class="btn secondary" type="submit">Cerrar sesión</button>
                 </form>
             </div>

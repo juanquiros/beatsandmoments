@@ -139,8 +139,8 @@
   color: #fff;
 }
 
-/* Menú desktop visible desde md */
-@media (min-width: 768px) {
+/* Menú desktop: por debajo de 1100px los enlaces no entran en una fila (mismo corte en el JS) */
+@media (min-width: 1100px) {
   .bm-nav {
     flex: 1;
     justify-content: center;
@@ -170,7 +170,7 @@
   transform: translateY(-1px);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1100px) {
   .bm-menu-toggle { display: none; }
 }
 
@@ -232,7 +232,7 @@
   background: rgba(255,255,255,0.08);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1100px) {
   .bm-nav {
     position: static;
     padding: 0;
@@ -252,7 +252,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1099px) {
   .bm-nav {
     position: fixed;
     top: var(--bm-header-h);
@@ -428,6 +428,10 @@
 }
 
 .bm-theme .hero-content .eyebrow {
+  line-height: 1.45;
+  font-weight: 400;
+  margin-top: 0;
+  margin-bottom: 0;
   text-transform: uppercase;
   letter-spacing: 0.32em;
   font-size: 11px;
@@ -709,4 +713,13 @@
 .policy-content {
   color: var(--bm-muted);
   line-height: 1.7;
+}
+
+/* Trampa para bots: fuera de pantalla, sin display:none porque algunos lo detectan */
+.bm-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }

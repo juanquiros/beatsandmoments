@@ -1,12 +1,8 @@
 # Use the front controller as index file. It serves as a fallback solution when every other rewrite/redirect fails (e.g. in an aliased environment without mod_rewrite).
 DirectoryIndex index.php
 
-# Redirect to HTTPS
-<IfModule mod_rewrite.c>
-    RewriteEngine On
-    RewriteCond %{HTTPS} !=on
-    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-</IfModule>
+# HTTPS lo fuerza el proxy (Nginx Proxy Manager). Redirigir también acá genera un bucle infinito,
+# porque al contenedor el tráfico le llega por HTTP.
 
 <IfModule mod_negotiation.c>
     Options -MultiViews

@@ -14,6 +14,7 @@
                 <a class="btn ghost" href="{{ path('app_admin_content') }}">Volver a contenidos</a>
                 <a class="btn secondary" href="{{ path('app_admin_dashboard') }}">Panel</a>
                 <form method="post" action="{{ path('app_logout') }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}" data-controller="csrf-protection">
                     <button class="btn secondary" type="submit">Cerrar sesión</button>
                 </form>
             </div>
@@ -53,6 +54,7 @@
                             </div>
                             <div class="pill__actions">
                                 <form method="post">
+                                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('admin') }}" data-controller="csrf-protection">
                                     <input type="hidden" name="action" value="delete_testimonial">
                                     <input type="hidden" name="testimonial_id" value="{{ testimonial.id }}">
                                     <button type="submit" class="btn ghost">Eliminar</button>
@@ -60,11 +62,12 @@
                             </div>
                         </div>
                         <form method="post" class="form-grid">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token('admin') }}" data-controller="csrf-protection">
                             <input type="hidden" name="action" value="edit_testimonial">
                             <input type="hidden" name="testimonial_id" value="{{ testimonial.id }}">
                             <div class="field">
                                 <label for="testimonial_name_{{ testimonial.id }}">Nombre</label>
-                                <input id="testimonial_name_{{ testimonial.id }}" name="testimonial_name" type="text" value="{{ testimonial.name }}" required>
+                                <input id="testimonial_name_{{ testimonial.id }}" name="testimonial_name" type="text" maxlength="180" value="{{ testimonial.name }}" required>
                             </div>
                             <div class="field">
                                 <label for="testimonial_quote_{{ testimonial.id }}">Testimonio</label>
@@ -81,10 +84,11 @@
             </div>
             <div class="panel-divider"></div>
             <form method="post" class="form-grid">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('admin') }}" data-controller="csrf-protection">
                 <input type="hidden" name="action" value="add_testimonial">
                 <div class="field">
                     <label for="testimonial_name">Nombre</label>
-                    <input id="testimonial_name" name="testimonial_name" type="text" placeholder="Sofi & Marcos" required>
+                    <input id="testimonial_name" name="testimonial_name" type="text" maxlength="180" placeholder="Sofi & Marcos" required>
                 </div>
                 <div class="field">
                     <label for="testimonial_quote">Testimonio</label>

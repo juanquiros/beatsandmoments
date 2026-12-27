@@ -13,6 +13,7 @@
             <div class="admin-actions">
                 <a class="btn secondary" href="{{ path('app_admin_dashboard') }}">Volver al panel</a>
                 <form method="post" action="{{ path('app_logout') }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}" data-controller="csrf-protection">
                     <button class="btn secondary" type="submit">Cerrar sesión</button>
                 </form>
             </div>
@@ -50,7 +51,12 @@
                                     <td>{{ message.name }}</td>
                                     <td><a href="mailto:{{ message.email }}">{{ message.email }}</a></td>
                                     <td>{{ message.eventDate ?: '—' }}</td>
-                                    <td>{{ message.message }}</td>
+                                    <td>
+                                        {{ message.message }}
+                                        {% if message.emailSent is same as(false) %}
+                                            <br><small class="mail-failed">No se pudo enviar el aviso por correo</small>
+                                        {% endif %}
+                                    </td>
                                 </tr>
                             {% else %}
                                 <tr>

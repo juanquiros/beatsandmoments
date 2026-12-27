@@ -9,3 +9,6 @@ framework:
             - submit
             - authenticate
             - logout
+            - admin
+            - contact
+            - password_reset

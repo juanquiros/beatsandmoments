@@ -8,6 +8,10 @@ use App\Service\MailerGateway;
 use App\Service\SettingsProvider;
 use DateInterval;
 use DateTimeImmutable;
+use App\Command\CreateAdminCommand;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -48,21 +52,25 @@ class AuthController extends AbstractController
     }
 
     #[Route('/admin/forgot-password', name: 'app_forgot_password', methods: ['GET', 'POST'])]
+    #[IsCsrfTokenValid('password_reset', tokenKey: '_csrf_token', methods: ['POST'])]
     public function forgotPassword(
         Request $request,
         UserRepository $userRepository,
         EntityManagerInterface $entityManager,
         MailerGateway $mailerGateway,
         SettingsProvider $settingsProvider,
+        LoggerInterface $logger,
+        #[Autowire(service: 'limiter.password_reset')] RateLimiterFactoryInterface $resetLimiter,
     ): Response
     {
         if ($request->isMethod('POST')) {
             $providedEmail = trim((string) $request->request->get('email'));
-            if ($providedEmail !== '') {
+            // Si se pasa del límite se responde igual, para no dar pistas.
+            if ($providedEmail !== '' && $resetLimiter->create($request->getClientIp())->consume()->isAccepted()) {
                 $user = $userRepository->findOneBy(['email' => strtolower($providedEmail)]);
                 if ($user instanceof User) {
                     $token = bin2hex(random_bytes(32));
-                    $user->setResetToken($token);
+                    $user->setResetToken(hash('sha256', $token));
                     $user->setResetRequestedAt(new DateTimeImmutable());
                     $entityManager->flush();
 
@@ -78,11 +86,14 @@ class AuthController extends AbstractController
                             <p>Hola {$user->getEmail()},</p>
                             <p>Recibimos tu solicitud para restablecer la contraseña del panel de Beats and Moments.</p>
                             <p>Ingresá con el siguiente enlace (válido por 24 horas): <a href="{$resetLink}">Restablecer contraseña</a></p>
-                            <p>Si el enlace no funciona, copiá y pegá este token: <strong>{$token}</strong></p>
                             <p>Si no hiciste esta solicitud, podés ignorar este correo.</p>
                         HTML);
 
-                    $mailerGateway->send($email);
+                    try {
+                        $mailerGateway->send($email);
+                    } catch (\Throwable $exception) {
+                        $logger->error('No se pudo enviar el correo de recuperación', ['exception' => $exception]);
+                    }
                 }
             }
 
@@ -116,6 +127,7 @@ class AuthController extends AbstractController
     }
 
     #[Route('/admin/reset-password/{token}', name: 'app_reset_password', methods: ['GET', 'POST'])]
+    #[IsCsrfTokenValid('password_reset', tokenKey: '_csrf_token', methods: ['POST'])]
     public function resetPassword(
         string $token,
         Request $request,
@@ -125,7 +137,7 @@ class AuthController extends AbstractController
         SettingsProvider $settingsProvider,
     ): Response {
         /** @var User|null $user */
-        $user = $userRepository->findOneBy(['resetToken' => $token]);
+        $user = $userRepository->findOneBy(['resetToken' => hash('sha256', $token)]);
         if (! $user instanceof User) {
             $this->addFlash('error', 'El enlace de recuperación no es válido.');
 
@@ -133,7 +145,7 @@ class AuthController extends AbstractController
         }
 
         $expiresAt = $user->getResetRequestedAt()?->add(new DateInterval('P1D'));
-        if ($expiresAt && $expiresAt < new DateTimeImmutable()) {
+        if (!$expiresAt || $expiresAt < new DateTimeImmutable()) {
             $this->addFlash('error', 'El enlace de recuperación expiró, solicitá uno nuevo.');
 
             return $this->redirectToRoute('app_forgot_password');
@@ -144,8 +156,8 @@ class AuthController extends AbstractController
             $password = (string) $request->request->get('password');
             $confirm = (string) $request->request->get('confirm');
 
-            if (strlen($password) < 8) {
-                $passwordError = 'La contraseña debe tener al menos 8 caracteres.';
+            if (strlen($password) < CreateAdminCommand::MIN_PASSWORD_LENGTH) {
+                $passwordError = sprintf('La contraseña debe tener al menos %d caracteres.', CreateAdminCommand::MIN_PASSWORD_LENGTH);
             } elseif ($password !== $confirm) {
                 $passwordError = 'Las contraseñas no coinciden.';
             }
@@ -167,6 +179,6 @@ class AuthController extends AbstractController
             'token' => $token,
             'passwordError' => $passwordError,
             'settings' => $settingsProvider->getSettings(),
-        ]);
+        ], new Response(status: $passwordError === null ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY));
     }
 }

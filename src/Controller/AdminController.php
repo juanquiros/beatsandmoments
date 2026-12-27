@@ -6,7 +6,8 @@ use App\Service\SettingsProvider;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use App\Service\ContentProvider;
-use App\Service\ImageOptimizer;
+use App\Exception\InvalidImageException;
+use App\Service\ImageUploader;
 use App\Service\MailerGateway;
 use App\Repository\ContactMessageRepository;
 use App\Repository\VisitRepository;
@@ -15,22 +16,24 @@ use App\Entity\DynamicSection;
 use App\Entity\ServiceItem;
 use App\Entity\TeamMember;
 use App\Entity\Testimonial;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
-use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+#[IsGranted('ROLE_ADMIN')]
+#[IsCsrfTokenValid('admin', tokenKey: '_csrf_token', methods: ['POST'])]
 class AdminController extends AbstractController
 {
     #[Route('/admin', name: 'app_admin_dashboard', methods: ['GET'])]
     public function dashboard(VisitRepository $visitRepository, SettingsProvider $settingsProvider): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
-
         return $this->render('admin/dashboard.html.twig', [
             'totalVisits' => $visitRepository->countTotal(),
             'monthVisits' => $visitRepository->countForCurrentMonth(),
@@ -42,8 +45,6 @@ class AdminController extends AbstractController
     #[Route('/admin/visits', name: 'app_admin_visits', methods: ['GET'])]
     public function visits(VisitRepository $visitRepository, SettingsProvider $settingsProvider): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
-
         return $this->render('admin/visits.html.twig', [
             'monthGroups' => $visitRepository->groupBySourceForCurrentMonth(),
             'yearGroups' => $visitRepository->groupBySourceForCurrentYear(),
@@ -57,24 +58,16 @@ class AdminController extends AbstractController
     public function settings(
         Request $request,
         SettingsProvider $settingsProvider,
-        ImageOptimizer $imageOptimizer,
+        ImageUploader $imageUploader,
         EntityManagerInterface $entityManager,
-        #[Autowire('%kernel.project_dir%')] string $projectDir,
     ): Response {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
-
         $settings = $settingsProvider->getSettings();
-        $filesystem = new Filesystem();
-        $uploadsDir = $projectDir . '/public/uploads';
-        $filesystem->mkdir($uploadsDir);
-
-        $success = false;
 
         if ($request->isMethod('POST')) {
             $title = trim((string) $request->request->get('title'));
             $metaDescription = trim((string) $request->request->get('meta_description'));
             $contactEmail = trim((string) $request->request->get('contact_email'));
-            $whatsappNumber = trim((string) $request->request->get('whatsapp_number'));
+            $whatsappNumber = preg_replace('/\D+/', '', (string) $request->request->get('whatsapp_number'));
             $whatsappMessage = trim((string) $request->request->get('whatsapp_message'));
             $heroVideoUrl = trim((string) $request->request->get('hero_video_url'));
             $instagramUrl = trim((string) $request->request->get('instagram_url'));
@@ -101,56 +94,85 @@ class AdminController extends AbstractController
                 ->setPrivacyPolicy($privacyPolicy !== '' ? $privacyPolicy : null)
                 ->setTermsOfService($termsOfService !== '' ? $termsOfService : null);
 
-            /** @var UploadedFile|null $logo */
-            $logo = $request->files->get('logo');
-            if ($logo instanceof UploadedFile && $logo->isValid()) {
-                $extension = $logo->guessExtension() ?? $logo->getClientOriginalExtension() ?? 'png';
-                $logoName = 'logo-' . uniqid('', true) . '.' . $extension;
-                $logo->move($uploadsDir, $logoName);
+            $errors = [];
 
-                $logoPath = $uploadsDir . '/' . $logoName;
-                $imageOptimizer->optimize($logoPath, 1200, 1200, 85);
-
-                $settings->setLogoPath('/uploads/' . $logoName);
-
-                $faviconName = 'favicon-' . uniqid('', true) . '.' . $extension;
-                $filesystem->copy($logoPath, $uploadsDir . '/' . $faviconName, true);
-                $imageOptimizer->optimize($uploadsDir . '/' . $faviconName, 512, 512, 85);
-                $settings->setFaviconPath('/uploads/' . $faviconName);
+            foreach ($this->findInvalidUrls([
+                'Video de fondo' => $heroVideoUrl,
+                'Instagram' => $instagramUrl,
+                'Facebook' => $facebookUrl,
+                'TikTok' => $tiktokUrl,
+                'YouTube' => $youtubeUrl,
+                'Spotify' => $spotifyUrl,
+                'X' => $xUrl,
+            ]) as $label) {
+                $errors[] = sprintf('El enlace de %s tiene que empezar con https:// y tener hasta 255 caracteres.', $label);
             }
 
-            /** @var UploadedFile|null $metaImage */
-            $metaImage = $request->files->get('meta_image');
-            if ($metaImage instanceof UploadedFile && $metaImage->isValid()) {
-                $extension = $metaImage->guessExtension() ?? $metaImage->getClientOriginalExtension() ?? 'png';
-                $metaImageName = 'meta-' . uniqid('', true) . '.' . $extension;
-                $metaImage->move($uploadsDir, $metaImageName);
-
-                $imageOptimizer->optimize($uploadsDir . '/' . $metaImageName, 1400, 800, 85);
-
-                $settings->setMetaImagePath('/uploads/' . $metaImageName);
+            if ($contactEmail !== '' && !filter_var($contactEmail, FILTER_VALIDATE_EMAIL)) {
+                $errors[] = 'El correo para recibir mensajes no es válido.';
             }
 
-            /** @var UploadedFile|null $overlay */
-            $overlay = $request->files->get('overlay_image');
-            if ($overlay instanceof UploadedFile && $overlay->isValid()) {
-                $extension = $overlay->guessExtension() ?? $overlay->getClientOriginalExtension() ?? 'png';
-                $overlayName = 'overlay-' . uniqid('', true) . '.' . $extension;
-                $overlay->move($uploadsDir, $overlayName);
+            if (mb_strlen($title) > 255 || strlen($whatsappNumber) > 50) {
+                $errors[] = 'El título o el número de WhatsApp es demasiado largo.';
+            }
 
-                $imageOptimizer->optimize($uploadsDir . '/' . $overlayName, 2000, 1200, 82);
+            if ($errors === []) {
+                try {
+                    $logo = $request->files->get('logo');
+                    if ($logo instanceof UploadedFile) {
+                        $settings->setLogoPath($imageUploader->upload($logo, 'logo', 1200, 1200));
+                        $settings->setFaviconPath($imageUploader->upload($logo, 'favicon', 512, 512));
+                    }
 
-                $settings->setOverlayImagePath('/uploads/' . $overlayName);
+                    $metaImage = $request->files->get('meta_image');
+                    if ($metaImage instanceof UploadedFile) {
+                        $settings->setMetaImagePath($imageUploader->upload($metaImage, 'meta', 1400, 800));
+                    }
+
+                    $overlay = $request->files->get('overlay_image');
+                    if ($overlay instanceof UploadedFile) {
+                        $settings->setOverlayImagePath($imageUploader->upload($overlay, 'overlay', 2000, 1200));
+                    }
+                } catch (InvalidImageException $exception) {
+                    $errors[] = $exception->getMessage();
+                }
+            }
+
+            if ($errors !== []) {
+                // Se muestran los datos cargados, pero no se guarda nada.
+                foreach ($errors as $error) {
+                    $this->addFlash('error', $error);
+                }
+
+                return $this->render('admin/settings.html.twig', ['settings' => $settings], new Response(status: Response::HTTP_UNPROCESSABLE_ENTITY));
             }
 
             $entityManager->flush();
-            $success = true;
+            $this->addFlash('success', 'Guardamos la configuración correctamente.');
+
+            return $this->redirectToRoute('app_admin_settings');
         }
 
         return $this->render('admin/settings.html.twig', [
             'settings' => $settings,
-            'success' => $success,
         ]);
+    }
+
+    /**
+     * @param array<string, string> $urls
+     *
+     * @return list<string>
+     */
+    private function findInvalidUrls(array $urls): array
+    {
+        $invalid = [];
+        foreach ($urls as $label => $url) {
+            if ($url !== '' && (strlen($url) > 255 || !preg_match('~^https?://~i', $url) || !filter_var($url, FILTER_VALIDATE_URL))) {
+                $invalid[] = $label;
+            }
+        }
+
+        return $invalid;
     }
 
     #[Route('/admin/settings/outlook/connect', name: 'app_admin_settings_outlook_connect', methods: ['GET'])]
@@ -160,8 +182,6 @@ class AdminController extends AbstractController
         #[Autowire(env: 'OUTLOOK_TENANT_ID')] string $tenantId,
         UrlGeneratorInterface $urlGenerator,
     ): Response {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
-
         $tenantId = $tenantId ?: 'consumers';
 
         $redirectUri = $urlGenerator->generate('app_admin_settings_outlook_callback', [], UrlGeneratorInterface::ABSOLUTE_URL);
@@ -209,8 +229,6 @@ class AdminController extends AbstractController
         #[Autowire(env: 'OUTLOOK_CLIENT_SECRET')] string $clientSecret,
         #[Autowire(env: 'OUTLOOK_TENANT_ID')] string $tenantId,
     ): Response {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
-
         $expectedState = $request->getSession()->get('outlook_oauth_state');
         $state = (string) $request->query->get('state');
         $code = (string) $request->query->get('code');
@@ -348,8 +366,6 @@ class AdminController extends AbstractController
     #[Route('/admin/settings/outlook/disconnect', name: 'app_admin_settings_outlook_disconnect', methods: ['POST'])]
     public function disconnectOutlook(SettingsProvider $settingsProvider, EntityManagerInterface $entityManager): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
-
         $settings = $settingsProvider->getSettings();
         $settings
             ->setOutlookAccessToken(null)
@@ -367,8 +383,6 @@ class AdminController extends AbstractController
     #[Route('/admin/settings/test-outlook', name: 'app_admin_settings_test_outlook', methods: ['POST'])]
     public function testOutlookConnection(MailerGateway $mailerGateway): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
-
         try {
             $mailerGateway->sendOutlookTestEmail();
             $this->addFlash('success', 'La conexión con Outlook (OAuth2) es correcta. Revisá tu bandeja de entrada para el correo de prueba.');
@@ -382,10 +396,8 @@ class AdminController extends AbstractController
     #[Route('/admin/mensajes', name: 'app_admin_messages', methods: ['GET'])]
     public function messages(ContactMessageRepository $contactMessageRepository, SettingsProvider $settingsProvider): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
-
         return $this->render('admin/messages.html.twig', [
-            'messages' => $contactMessageRepository->findBy([], ['createdAt' => 'DESC']),
+            'messages' => $contactMessageRepository->findBy([], ['createdAt' => 'DESC'], 200),
             'settings' => $settingsProvider->getSettings(),
         ]);
     }
@@ -393,8 +405,6 @@ class AdminController extends AbstractController
     #[Route('/admin/contenido', name: 'app_admin_content', methods: ['GET'])]
     public function content(SettingsProvider $settingsProvider): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
-
         return $this->render('admin/content_hub.html.twig', [
             'settings' => $settingsProvider->getSettings(),
         ]);
@@ -407,8 +417,6 @@ class AdminController extends AbstractController
         EntityManagerInterface $entityManager,
         SettingsProvider $settingsProvider,
     ): Response {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
-
         $message = null;
         $errors = [];
 
@@ -493,8 +501,6 @@ class AdminController extends AbstractController
         EntityManagerInterface $entityManager,
         SettingsProvider $settingsProvider,
     ): Response {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
-
         $message = null;
         $errors = [];
 
@@ -578,8 +584,6 @@ class AdminController extends AbstractController
         EntityManagerInterface $entityManager,
         SettingsProvider $settingsProvider,
     ): Response {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
-
         $message = null;
         $errors = [];
 
@@ -667,8 +671,6 @@ class AdminController extends AbstractController
         EntityManagerInterface $entityManager,
         SettingsProvider $settingsProvider,
     ): Response {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
-
         $message = null;
         $errors = [];
 
@@ -754,18 +756,12 @@ class AdminController extends AbstractController
         Request $request,
         ContentProvider $contentProvider,
         EntityManagerInterface $entityManager,
-        ImageOptimizer $imageOptimizer,
+        ImageUploader $imageUploader,
         SettingsProvider $settingsProvider,
-        #[Autowire('%kernel.project_dir%')] string $projectDir,
+        LoggerInterface $logger,
     ): Response {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
-
         $message = null;
         $errors = [];
-
-        $filesystem = new Filesystem();
-        $uploadsDir = $projectDir . '/public/uploads';
-        $filesystem->mkdir($uploadsDir);
 
         if ($request->isMethod('POST')) {
             $action = (string) $request->request->get('action');
@@ -790,10 +786,8 @@ class AdminController extends AbstractController
                         $errors[] = 'Completá el título y la descripción de la sección.';
                     }
 
-                    if ($id === 0 && (!$image instanceof UploadedFile || !$image->isValid())) {
-                        $errors[] = 'Subí una imagen válida para la sección.';
-                    } elseif ($image instanceof UploadedFile && (!$image->isValid() || strpos((string) $image->getMimeType(), 'image/') !== 0)) {
-                        $errors[] = 'La imagen nueva no es válida. Subí un archivo de imagen.';
+                    if ($id === 0 && !$image instanceof UploadedFile) {
+                        $errors[] = 'Subí una imagen para la sección.';
                     }
 
                     $section = null;
@@ -819,12 +813,8 @@ class AdminController extends AbstractController
                             $section->setPosition($contentProvider->nextDynamicSectionPosition());
                         }
 
-                        if ($image instanceof UploadedFile && $image->isValid()) {
-                            $extension = $image->guessExtension() ?? $image->getClientOriginalExtension() ?? 'png';
-                            $imageName = 'section-' . uniqid('', true) . '.' . $extension;
-                            $image->move($uploadsDir, $imageName);
-                            $imageOptimizer->optimize($uploadsDir . '/' . $imageName, 1600, 900, 85);
-                            $section->setImagePath('/uploads/' . $imageName);
+                        if ($image instanceof UploadedFile) {
+                            $section->setImagePath($imageUploader->upload($image, 'section', 1600, 900));
                         }
 
                         if ($isNew) {
@@ -849,7 +839,10 @@ class AdminController extends AbstractController
 
                     return $this->redirectToRoute('app_admin_content_dynamic_sections');
                 }
+            } catch (InvalidImageException $exception) {
+                $errors[] = $exception->getMessage();
             } catch (\Throwable $exception) {
+                $logger->error('No se pudo guardar la sección dinámica', ['exception' => $exception]);
                 $errors[] = 'No pudimos guardar los cambios de la sección. Intentalo nuevamente.';
             }
 

@@ -13,14 +13,11 @@
             <div class="admin-actions">
                 <a class="btn ghost" href="{{ path('app_admin_dashboard') }}">Volver al panel</a>
                 <form method="post" action="{{ path('app_logout') }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}" data-controller="csrf-protection">
                     <button class="btn secondary" type="submit">Cerrar sesión</button>
                 </form>
             </div>
         </header>
-
-        {% if success %}
-            <div class="alert success">Guardamos la configuración correctamente.</div>
-        {% endif %}
 
         {% for message in app.flashes('error') %}
             <div class="alert error">{{ message }}</div>
@@ -31,6 +28,7 @@
         {% endfor %}
 
         <form class="panel-card form-panel" method="post" enctype="multipart/form-data">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('admin') }}" data-controller="csrf-protection">
             <div class="form-grid">
                 <div class="field">
                     <label for="title">Título de la página</label>
@@ -42,7 +40,7 @@
                 </div>
                 <div class="field">
                     <label for="contact_email">Correo para recibir mensajes</label>
-                    <input type="email" id="contact_email" name="contact_email" value="{{ settings.contactEmail }}" placeholder="contacto@beatsandmoments.ar">
+                    <input type="email" id="contact_email" name="contact_email" value="{{ settings.contactEmail }}" placeholder="contacto@beatsandmoments.com.ar">
                     <p class="muted">Usaremos esta casilla para enviar las consultas del formulario.</p>
                 </div>
                 <div class="field">
@@ -52,7 +50,7 @@
                             <img src="{{ asset(settings.metaImagePath) }}" alt="Meta image">
                         </div>
                     {% endif %}
-                    <input type="file" id="meta_image" name="meta_image" accept="image/*">
+                    <input type="file" id="meta_image" name="meta_image" accept="image/jpeg,image/png,image/webp">
                     <p class="muted">Se usará al compartir la web en redes.</p>
                 </div>
                 <div class="field">
@@ -62,7 +60,7 @@
                             <img src="{{ asset(settings.overlayImagePath) }}" alt="Overlay actual">
                         </div>
                     {% endif %}
-                    <input type="file" id="overlay_image" name="overlay_image" accept="image/*">
+                    <input type="file" id="overlay_image" name="overlay_image" accept="image/jpeg,image/png,image/webp">
                     <p class="muted">Se aplica sobre el encabezado principal.</p>
                 </div>
                 <div class="field">
@@ -101,7 +99,7 @@
                             <img src="{{ asset(settings.logoPath) }}" alt="Logo actual">
                         </div>
                     {% endif %}
-                    <input type="file" id="logo" name="logo" accept="image/*">
+                    <input type="file" id="logo" name="logo" accept="image/jpeg,image/png,image/webp">
                     <p class="muted">Al subir un logo se actualizará también el favicon.</p>
                 </div>
                 <div class="field">
@@ -150,12 +148,14 @@
                 <div class="actions-row">
                     {% if settings.outlookAccessToken %}
                         <form method="post" action="{{ path('app_admin_settings_outlook_disconnect') }}">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token('admin') }}" data-controller="csrf-protection">
                             <button class="btn danger" type="submit">Desvincular Outlook</button>
                         </form>
                     {% else %}
                         <a class="btn secondary" href="{{ path('app_admin_settings_outlook_connect') }}">Vincular cuenta Outlook</a>
                     {% endif %}
                     <form method="post" action="{{ path('app_admin_settings_test_outlook') }}">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('admin') }}" data-controller="csrf-protection">
                         <button class="btn secondary" type="submit">Probar conexión Outlook</button>
                     </form>
                 </div>
@@ -170,6 +170,7 @@
     <script src="https://cdn.tiny.cloud/1/meeo6dc2iqgw38e39l4jxnd4ffzbl76zrrs38625e9lgxtiu/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            // Si el editor no carga, los campos siguen funcionando como texto simple.
             if (window.tinymce) {
                 tinymce.init({
                     selector: '#privacy_policy, #terms_of_service',

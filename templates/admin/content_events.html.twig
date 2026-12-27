@@ -14,6 +14,7 @@
                 <a class="btn ghost" href="{{ path('app_admin_content') }}">Volver a contenidos</a>
                 <a class="btn secondary" href="{{ path('app_admin_dashboard') }}">Panel</a>
                 <form method="post" action="{{ path('app_logout') }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}" data-controller="csrf-protection">
                     <button class="btn secondary" type="submit">Cerrar sesión</button>
                 </form>
             </div>
@@ -56,6 +57,7 @@
                             </div>
                             <div class="pill__actions">
                                 <form method="post">
+                                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('admin') }}" data-controller="csrf-protection">
                                     <input type="hidden" name="action" value="delete_event">
                                     <input type="hidden" name="event_id" value="{{ event.id }}">
                                     <button type="submit" class="btn ghost">Eliminar</button>
@@ -63,11 +65,12 @@
                             </div>
                         </div>
                         <form method="post" class="form-grid">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token('admin') }}" data-controller="csrf-protection">
                             <input type="hidden" name="action" value="edit_event">
                             <input type="hidden" name="event_id" value="{{ event.id }}">
                             <div class="field">
                                 <label for="event_name_{{ event.id }}">Nombre del evento</label>
-                                <input id="event_name_{{ event.id }}" name="event_name" type="text" value="{{ event.name }}" required>
+                                <input id="event_name_{{ event.id }}" name="event_name" type="text" maxlength="180" value="{{ event.name }}" required>
                             </div>
                             <div class="field">
                                 <label for="event_detail_{{ event.id }}">Descripción</label>
@@ -75,7 +78,7 @@
                             </div>
                             <div class="field">
                                 <label for="event_location_{{ event.id }}">Lugar o cobertura</label>
-                                <input id="event_location_{{ event.id }}" name="event_location" type="text" value="{{ event.location }}">
+                                <input id="event_location_{{ event.id }}" name="event_location" type="text" maxlength="180" value="{{ event.location }}">
                             </div>
                             <div class="panel-card__actions">
                                 <button class="btn secondary" type="submit">Guardar cambios</button>
@@ -88,10 +91,11 @@
             </div>
             <div class="panel-divider"></div>
             <form method="post" class="form-grid">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('admin') }}" data-controller="csrf-protection">
                 <input type="hidden" name="action" value="add_event">
                 <div class="field">
                     <label for="event_name">Nombre del evento</label>
-                    <input id="event_name" name="event_name" type="text" placeholder="Casamientos y fiestas sociales" required>
+                    <input id="event_name" name="event_name" type="text" maxlength="180" placeholder="Casamientos y fiestas sociales" required>
                 </div>
                 <div class="field">
                     <label for="event_detail">Descripción</label>
@@ -99,7 +103,7 @@
                 </div>
                 <div class="field">
                     <label for="event_location">Lugar o cobertura</label>
-                    <input id="event_location" name="event_location" type="text" placeholder="Buenos Aires / AMBA">
+                    <input id="event_location" name="event_location" type="text" maxlength="180" placeholder="Buenos Aires / AMBA">
                 </div>
                 <div class="panel-card__actions">
                     <button class="btn primary" type="submit">Agregar evento</button>

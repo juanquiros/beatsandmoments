@@ -6,6 +6,8 @@ use App\Repository\VisitRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: VisitRepository::class)]
+#[ORM\Index(name: 'IDX_4372D0C2B090D59', columns: ['visited_at'])]
+#[ORM\Index(name: 'IDX_4372D0C25F8A7F73', columns: ['source'])]
 class Visit
 {
     #[ORM\Id]

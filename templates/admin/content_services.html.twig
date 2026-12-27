@@ -14,6 +14,7 @@
                 <a class="btn ghost" href="{{ path('app_admin_content') }}">Volver a contenidos</a>
                 <a class="btn secondary" href="{{ path('app_admin_dashboard') }}">Panel</a>
                 <form method="post" action="{{ path('app_logout') }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}" data-controller="csrf-protection">
                     <button class="btn secondary" type="submit">Cerrar sesión</button>
                 </form>
             </div>
@@ -53,6 +54,7 @@
                             </div>
                             <div class="pill__actions">
                                 <form method="post">
+                                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('admin') }}" data-controller="csrf-protection">
                                     <input type="hidden" name="action" value="delete_service">
                                     <input type="hidden" name="service_id" value="{{ service.id }}">
                                     <button type="submit" class="btn ghost">Eliminar</button>
@@ -60,11 +62,12 @@
                             </div>
                         </div>
                         <form method="post" class="form-grid">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token('admin') }}" data-controller="csrf-protection">
                             <input type="hidden" name="action" value="edit_service">
                             <input type="hidden" name="service_id" value="{{ service.id }}">
                             <div class="field">
                                 <label for="service_title_{{ service.id }}">Título</label>
-                                <input id="service_title_{{ service.id }}" name="service_title" type="text" value="{{ service.title }}" required>
+                                <input id="service_title_{{ service.id }}" name="service_title" type="text" maxlength="180" value="{{ service.title }}" required>
                             </div>
                             <div class="field">
                                 <label for="service_description_{{ service.id }}">Descripción</label>
@@ -81,10 +84,11 @@
             </div>
             <div class="panel-divider"></div>
             <form method="post" class="form-grid">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('admin') }}" data-controller="csrf-protection">
                 <input type="hidden" name="action" value="add_service">
                 <div class="field">
                     <label for="service_title">Título</label>
-                    <input id="service_title" name="service_title" type="text" placeholder="DJ sets a medida" required>
+                    <input id="service_title" name="service_title" type="text" maxlength="180" placeholder="DJ sets a medida" required>
                 </div>
                 <div class="field">
                     <label for="service_description">Descripción</label>

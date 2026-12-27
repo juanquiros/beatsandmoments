@@ -65,6 +65,6 @@
 
   // On resize to desktop, close mobile menu if open
   window.addEventListener('resize', () => {
-    if (window.innerWidth >= 768 && isOpen()) setOpen(false);
+    if (window.innerWidth >= 1100 && isOpen()) setOpen(false);
   });
 })();

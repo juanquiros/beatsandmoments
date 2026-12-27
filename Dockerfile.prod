@@ -1,0 +1,38 @@
+FROM php:8.3-apache-bookworm
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends unzip libicu-dev libzip-dev libpng-dev libjpeg62-turbo-dev libwebp-dev \
+    && docker-php-ext-configure gd --with-jpeg --with-webp \
+    && docker-php-ext-install -j2 exif gd intl opcache pdo_mysql zip \
+    && a2enmod rewrite headers expires \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+COPY docker/php.ini /usr/local/etc/php/conf.d/app.ini
+COPY docker/vhost.conf /etc/apache2/sites-available/000-default.conf
+COPY docker/entrypoint.sh /usr/local/bin/app-entrypoint
+
+WORKDIR /var/www/html
+ENV APP_ENV=prod APP_DEBUG=0 COMPOSER_ALLOW_SUPERUSER=1
+
+# Primero dependencias, para aprovechar la caché de Docker
+COPY composer.json composer.lock symfony.lock ./
+RUN composer install --no-dev --prefer-dist --no-interaction --no-progress --no-scripts
+
+COPY . .
+
+# APP_SECRET de relleno solo para compilar: los valores reales llegan al arrancar
+RUN composer dump-autoload --no-dev --classmap-authoritative --no-scripts \
+    && APP_SECRET=build php bin/console importmap:install --no-interaction \
+    && APP_SECRET=build php bin/console asset-map:compile \
+    && rm -rf var/cache/* \
+    && mkdir -p var/cache var/log public/uploads public/media \
+    && chown -R www-data:www-data var public/uploads public/media \
+    && chmod +x /usr/local/bin/app-entrypoint
+
+EXPOSE 80
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s \
+    CMD php -r '$c = stream_context_create(["http" => ["header" => "Host: ".(getenv("APP_HOST") ?: "localhost")]]); exit(@file_get_contents("http://127.0.0.1/robots.txt", false, $c) === false ? 1 : 0);'
+
+ENTRYPOINT ["app-entrypoint"]
+CMD ["apache2-foreground"]

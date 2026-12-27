@@ -1,0 +1,12 @@
+.git
+.env.local
+.env.*.local
+.phpunit.cache
+var
+vendor
+node_modules
+public/uploads
+public/media
+public/assets/*
+!public/assets/beatsandmoments
+assets/vendor

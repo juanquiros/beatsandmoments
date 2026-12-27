@@ -35,6 +35,9 @@
             "./migrations/.gitignore"
         ]
     },
+    "liip/imagine-bundle": {
+        "version": "2.20.0"
+    },
     "phpunit/phpunit": {
         "version": "12.4",
         "recipe": {

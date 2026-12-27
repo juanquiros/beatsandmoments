@@ -29,6 +29,10 @@ class ContactMessage
     #[ORM\Column]
     private ?DateTimeImmutable $createdAt = null;
 
+    /** null: mensaje anterior a que se registrara este dato */
+    #[ORM\Column(nullable: true)]
+    private ?bool $emailSent = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -90,6 +94,18 @@ class ContactMessage
     public function setCreatedAt(DateTimeImmutable $createdAt): self
     {
         $this->createdAt = $createdAt;
+
+        return $this;
+    }
+
+    public function isEmailSent(): ?bool
+    {
+        return $this->emailSent;
+    }
+
+    public function setEmailSent(?bool $emailSent): self
+    {
+        $this->emailSent = $emailSent;
 
         return $this;
     }

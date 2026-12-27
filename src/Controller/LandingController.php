@@ -7,6 +7,7 @@ use App\Entity\Visit;
 use App\Service\ContentProvider;
 use App\Service\SettingsProvider;
 use DateTimeImmutable;
+use Psr\Log\LoggerInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -14,7 +15,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\MailerGateway;
 use Symfony\Component\Mime\Email;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class LandingController extends AbstractController
@@ -27,20 +29,19 @@ class LandingController extends AbstractController
         ContentProvider $contentProvider,
         MailerGateway $mailerGateway,
         HttpClientInterface $httpClient,
+        LoggerInterface $logger,
+        #[Autowire(service: 'limiter.contact_form')] RateLimiterFactoryInterface $contactLimiter,
         #[Autowire(env: 'MAILER_FROM')] string $mailerFrom,
-        #[Autowire('%env(default::GOOGLE_RECAPTCHA_SITE_KEY)%')] string $recaptchaSiteKey,
-        #[Autowire('%env(default::GOOGLE_RECAPTCHA_SECRET)%')] string $recaptchaSecret
+        #[Autowire('%env(default::GOOGLE_RECAPTCHA_SITE_KEY)%')] ?string $recaptchaSiteKey,
+        #[Autowire('%env(default::GOOGLE_RECAPTCHA_SECRET)%')] ?string $recaptchaSecret
     ): Response
     {
         $settings = $settingsProvider->getSettings();
-        $hasRecaptcha = $recaptchaSiteKey !== '' && $recaptchaSecret !== '';
+        $hasRecaptcha = (string) $recaptchaSiteKey !== '' && (string) $recaptchaSecret !== '';
 
-        $visit = new Visit();
-        $visit->setSource($this->resolveSource($request));
-        $visit->setVisitedAt(new DateTimeImmutable());
-
-        $entityManager->persist($visit);
-        $entityManager->flush();
+        if ($request->isMethod('GET')) {
+            $this->registerVisit($request, $entityManager);
+        }
 
         $formData = [
             'name' => '',
@@ -49,18 +50,28 @@ class LandingController extends AbstractController
             'message' => '',
         ];
         $errors = [];
+        $status = Response::HTTP_OK;
 
         if ($request->isMethod('POST')) {
+            // Campo oculto para personas: si viene completo es un bot. Se le responde como si hubiera funcionado.
+            if (trim((string) $request->request->get('website')) !== '') {
+                return $this->redirectToRoute('app_contact_confirmation');
+            }
+
             $formData['name'] = trim((string) $request->request->get('name'));
             $formData['email'] = trim((string) $request->request->get('email'));
             $formData['eventDate'] = trim((string) $request->request->get('eventDate'));
             $formData['message'] = trim((string) $request->request->get('message'));
 
+            if (!$this->isCsrfTokenValid('contact', (string) $request->request->get('_csrf_token'))) {
+                $errors[] = 'No pudimos validar el formulario. Probá enviarlo de nuevo.';
+            }
+
             if ($formData['name'] === '') {
                 $errors[] = 'Ingresá tu nombre para que podamos conocerte.';
             }
 
-            if ($formData['email'] === '' || !filter_var($formData['email'], FILTER_VALIDATE_EMAIL)) {
+            if ($formData['email'] === '' || mb_strlen($formData['email']) > 180 || !filter_var($formData['email'], FILTER_VALIDATE_EMAIL)) {
                 $errors[] = 'Necesitamos un correo válido para responderte.';
             }
 
@@ -68,11 +79,25 @@ class LandingController extends AbstractController
                 $errors[] = 'Contanos qué necesitás para tu evento.';
             }
 
-            if ($hasRecaptcha) {
+            if (mb_strlen($formData['name']) > 120 || mb_strlen($formData['eventDate']) > 120) {
+                $errors[] = 'El nombre y la fecha pueden tener hasta 120 caracteres.';
+            }
+
+            if (mb_strlen($formData['message']) > 5000) {
+                $errors[] = 'El mensaje puede tener hasta 5000 caracteres.';
+            }
+
+            if ($errors) {
+                $status = Response::HTTP_UNPROCESSABLE_ENTITY;
+            } elseif (!$contactLimiter->create($request->getClientIp())->consume()->isAccepted()) {
+                $errors[] = 'Recibimos varios mensajes seguidos desde tu conexión. Esperá unos minutos o escribinos por WhatsApp o Instagram.';
+                $status = Response::HTTP_TOO_MANY_REQUESTS;
+            } elseif ($hasRecaptcha) {
                 $recaptchaToken = trim((string) $request->request->get('g-recaptcha-response'));
 
                 if ($recaptchaToken === '' || !$this->verifyRecaptcha($httpClient, $recaptchaSecret, $recaptchaToken, $request->getClientIp())) {
                     $errors[] = 'Validá el captcha para enviar tu consulta.';
+                    $status = Response::HTTP_UNPROCESSABLE_ENTITY;
                 }
             }
 
@@ -100,6 +125,7 @@ class LandingController extends AbstractController
                         $email = (new Email())
                             ->from($fromAddress)
                             ->to($recipient)
+                            ->replyTo($contactMessage->getEmail())
                             ->subject('Nuevo mensaje de contacto - Beats and Moments')
                             ->html(<<<HTML
                                 <p><strong>Nombre:</strong> {$safeName}</p>
@@ -109,11 +135,16 @@ class LandingController extends AbstractController
                             HTML);
 
                         $mailerGateway->send($email);
-                    } catch (\Throwable) {
-                        // Avoid breaking the UX if mail transport fails.
+                        $contactMessage->setEmailSent(true);
+                    } catch (\Throwable $exception) {
+                        // El mensaje ya está guardado: no se le muestra el problema a quien escribe,
+                        // pero queda en el log y marcado en el panel.
+                        $contactMessage->setEmailSent(false);
+                        $logger->error('No se pudo enviar el aviso de un mensaje de contacto', ['id' => $contactMessage->getId(), 'exception' => $exception]);
                     }
-                }
 
+                    $entityManager->flush();
+                }
 
                 $this->addFlash('contact_submitted', '1');
 
@@ -161,7 +192,7 @@ class LandingController extends AbstractController
             'heroVideoEmbed' => $this->buildYoutubeEmbed($settings->getHeroVideoUrl()),
             'socialLinks' => $socialLinks,
             'recaptchaSiteKey' => $hasRecaptcha ? $recaptchaSiteKey : null,
-        ]);
+        ], new Response(status: $status));
     }
 
     #[Route('/contacto/confirmacion', name: 'app_contact_confirmation', methods: ['GET'])]
@@ -294,11 +325,22 @@ class LandingController extends AbstractController
         }
     }
 
+    private function registerVisit(Request $request, EntityManagerInterface $entityManager): void
+    {
+        if (preg_match('/bot|crawl|spider|slurp|curl|wget|python|monitor|preview|facebookexternalhit/i', (string) $request->headers->get('User-Agent', 'bot'))) {
+            return;
+        }
+
+        $entityManager->persist((new Visit())->setSource($this->resolveSource($request)));
+        $entityManager->flush();
+    }
+
     private function resolveSource(Request $request): string
     {
-        $source = $request->query->get('utm_source')
-            ?? $request->query->get('source')
-            ?? '';
+        $params = $request->query->all();
+        $source = $params['utm_source'] ?? $params['source'] ?? '';
+        // Puede venir cualquier cosa en la URL: se limpia y se ajusta al largo de la columna.
+        $source = is_string($source) ? mb_substr(trim(mb_scrub($source)), 0, 190) : '';
 
         if ($source !== '') {
             return mb_strtolower($source);
@@ -308,7 +350,7 @@ class LandingController extends AbstractController
         if ($referer) {
             $host = parse_url($referer, PHP_URL_HOST);
             if (is_string($host) && $host !== '') {
-                return mb_strtolower($host);
+                return mb_substr(mb_strtolower(mb_scrub($host)), 0, 190);
             }
         }
 

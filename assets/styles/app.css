@@ -202,7 +202,10 @@ p {
 .hero .overlay {
     position: absolute;
     inset: 0;
-    background: url('https://images.unsplash.com/photo-1489515217757-5fd1be406fef?auto=format&fit=crop&w=1400&q=80') center/cover;
+    /* Sin imagen cargada desde el panel queda este fondo de luces */
+    background: radial-gradient(circle at 18% 0%, rgba(100, 214, 255, 0.35), transparent 42%),
+        radial-gradient(circle at 82% 8%, rgba(125, 98, 255, 0.4), transparent 45%),
+        #0b0b0b;
     background-size: cover;
     background-repeat: no-repeat;
     background-position: center;
@@ -1033,4 +1036,8 @@ textarea {
         justify-content: flex-start;
         flex-wrap: wrap;
     }
+}
+
+.mail-failed {
+    color: #ffb4a8;
 }

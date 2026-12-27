@@ -25,14 +25,21 @@ security:
                 enable_csrf: true
                 username_parameter: email
                 password_parameter: password
+                default_target_path: app_admin_dashboard
+
+            login_throttling:
+                max_attempts: 5
+                interval: '15 minutes'
 
             logout:
                 path: app_logout
+                enable_csrf: true
                 target: app_login
 
             remember_me:
                 secret: '%kernel.secret%'
                 lifetime: 604800 # 7 días
+                samesite: lax
 
             # Activate different ways to authenticate:
             # https://symfony.com/doc/current/security.html#the-firewall

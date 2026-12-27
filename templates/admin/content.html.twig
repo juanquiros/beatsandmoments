@@ -14,6 +14,7 @@
                 <a class="btn ghost" href="{{ path('app_admin_dashboard') }}">Volver al panel</a>
                 <a class="btn secondary" href="{{ path('app_admin_settings') }}">Configurar sitio</a>
                 <form method="post" action="{{ path('app_logout') }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}" data-controller="csrf-protection">
                     <button class="btn secondary" type="submit">Cerrar sesión</button>
                 </form>
             </div>
@@ -47,6 +48,7 @@
                 <div class="pill-list">
                     {% for service in services %}
                         <form method="post" class="pill">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token('admin') }}" data-controller="csrf-protection">
                             <input type="hidden" name="action" value="delete_service">
                             <input type="hidden" name="service_id" value="{{ service.id }}">
                             <span class="icon">{{ service.icon }}</span>
@@ -63,6 +65,7 @@
             </div>
             <div class="panel-divider"></div>
             <form method="post" class="form-grid">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('admin') }}" data-controller="csrf-protection">
                 <input type="hidden" name="action" value="add_service">
                 <div class="field">
                     <label for="service_title">Título</label>
@@ -94,6 +97,7 @@
                 <div class="pill-list stack">
                     {% for section in dynamicSections %}
                         <form method="post" action="{{ path('app_admin_content') }}" enctype="multipart/form-data" class="pill pill--block">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token('admin') }}" data-controller="csrf-protection">
                             <input type="hidden" name="action" value="update_dynamic_section">
                             <input type="hidden" name="section_id" value="{{ section.id }}">
                             <div class="pill__body grid">
@@ -132,6 +136,7 @@
             </div>
             <div class="panel-divider"></div>
             <form method="post" action="{{ path('app_admin_content') }}" enctype="multipart/form-data" class="form-grid">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('admin') }}" data-controller="csrf-protection">
                 <input type="hidden" name="action" value="add_dynamic_section">
                 <div class="field">
                     <label for="section_title_new">Título</label>
@@ -167,6 +172,7 @@
                 <div class="pill-list">
                     {% for testimonial in testimonials %}
                         <form method="post" class="pill">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token('admin') }}" data-controller="csrf-protection">
                             <input type="hidden" name="action" value="delete_testimonial">
                             <input type="hidden" name="testimonial_id" value="{{ testimonial.id }}">
                             <div class="pill__body">
@@ -182,6 +188,7 @@
             </div>
             <div class="panel-divider"></div>
             <form method="post" class="form-grid">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('admin') }}" data-controller="csrf-protection">
                 <input type="hidden" name="action" value="add_testimonial">
                 <div class="field">
                     <label for="testimonial_name">Nombre</label>
@@ -209,6 +216,7 @@
                 <div class="pill-list">
                     {% for event in events %}
                         <form method="post" class="pill">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token('admin') }}" data-controller="csrf-protection">
                             <input type="hidden" name="action" value="delete_event">
                             <input type="hidden" name="event_id" value="{{ event.id }}">
                             <div class="pill__body">
@@ -227,6 +235,7 @@
             </div>
             <div class="panel-divider"></div>
             <form method="post" class="form-grid">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('admin') }}" data-controller="csrf-protection">
                 <input type="hidden" name="action" value="add_event">
                 <div class="field">
                     <label for="event_name">Nombre del evento</label>

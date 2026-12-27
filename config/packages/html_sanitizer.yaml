@@ -1,0 +1,26 @@
+framework:
+    html_sanitizer:
+        sanitizers:
+            # Textos legales escritos con el editor del panel
+            legal:
+                allow_elements:
+                    p: []
+                    br: []
+                    strong: []
+                    b: []
+                    em: []
+                    i: []
+                    u: []
+                    ul: []
+                    ol: []
+                    li: []
+                    h2: []
+                    h3: []
+                    h4: []
+                    blockquote: []
+                    a: ['href', 'title']
+                allowed_link_schemes: ['https', 'http', 'mailto', 'tel']
+                allow_relative_links: true
+                force_attributes:
+                    a:
+                        rel: 'noopener noreferrer'

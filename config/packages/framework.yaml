@@ -2,8 +2,15 @@
 framework:
     secret: '%env(APP_SECRET)%'
 
+    # La app corre detrás de un proxy que termina HTTPS. Sin esto genera enlaces http://
+    # y toma la IP del proxy como si fuera la del visitante.
+    # Los proxies y hosts se definen con SYMFONY_TRUSTED_PROXIES y SYMFONY_TRUSTED_HOSTS.
+    trusted_headers: ['x-forwarded-for', 'x-forwarded-proto']
+
     # Note that the session will be started ONLY if you read or write from it.
-    session: true
+    session:
+        cookie_secure: auto
+        cookie_samesite: lax
 
     #esi: true
     #fragments: true

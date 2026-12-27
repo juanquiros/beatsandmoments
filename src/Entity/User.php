@@ -28,6 +28,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?string $password = null;
 
+    /** Hash SHA-256 del token enviado por correo, nunca el token */
     #[ORM\Column(nullable: true)]
     private ?string $resetToken = null;
 
