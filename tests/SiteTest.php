@@ -271,6 +271,16 @@ class SiteTest extends WebTestCase
         self::assertNotSame('No guardar', $this->settings()->getTitle());
     }
 
+    public function testOutlookWithoutCredentialsExplainsWhatIsMissing(): void
+    {
+        $this->client->loginUser($this->createAdmin());
+        $this->client->request('GET', '/admin/settings/outlook/connect');
+        self::assertResponseRedirects('/admin/settings');
+
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('body', 'OUTLOOK_CLIENT_ID');
+    }
+
     public function testLegalTextIsFormattedAndSanitized(): void
     {
         $settings = $this->settings();

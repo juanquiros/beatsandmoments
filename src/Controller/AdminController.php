@@ -179,9 +179,16 @@ class AdminController extends AbstractController
     public function connectOutlook(
         Request $request,
         #[Autowire(env: 'OUTLOOK_CLIENT_ID')] string $clientId,
+        #[Autowire(env: 'OUTLOOK_CLIENT_SECRET')] string $clientSecret,
         #[Autowire(env: 'OUTLOOK_TENANT_ID')] string $tenantId,
         UrlGeneratorInterface $urlGenerator,
     ): Response {
+        if ($clientId === '' || $clientSecret === '') {
+            $this->addFlash('error', 'Todavía no se puede vincular Outlook: faltan OUTLOOK_CLIENT_ID u OUTLOOK_CLIENT_SECRET en la configuración del servidor.');
+
+            return $this->redirectToRoute('app_admin_settings');
+        }
+
         $tenantId = $tenantId ?: 'consumers';
 
         $redirectUri = $urlGenerator->generate('app_admin_settings_outlook_callback', [], UrlGeneratorInterface::ABSOLUTE_URL);
