@@ -1,342 +1,150 @@
-{% extends 'base.html.twig' %}
-
-{% block title %}{{ settings.title ?? 'Beats and Moments | DJ & Sonido para eventos' }}{% endblock %}
-
-{% block stylesheets %}
-    {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('assets/beatsandmoments/css/theme-modern-dj.css') }}">
-{% endblock %}
+{% extends 'landing/_layout.html.twig' %}
 
 {% block javascripts %}
     {{ parent() }}
-    <script defer src="{{ asset('assets/beatsandmoments/js/theme-modern-dj.js') }}"></script>
-    {% if recaptchaSiteKey %}
-        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
-    {% endif %}
+    <script type="application/ld+json">{{ landing.jsonLd(url('app_landing'), settings.whatsappNumber, settings.instagramUrl)|raw }}</script>
+    {% if recaptchaSiteKey %}<script src="https://www.google.com/recaptcha/api.js" async defer></script>{% endif %}
 {% endblock %}
 
-{% block body %}
-{% set whatsappUrl = settings.whatsappNumber ? 'https://wa.me/' ~ settings.whatsappNumber ~ (settings.whatsappMessage ? '?text=' ~ settings.whatsappMessage|url_encode : '') : null %}
-{% set overlayStyle = settings.overlayImagePath ? 'background-image: url(' ~ (asset(settings.overlayImagePath)|imagine_filter('hero_overlay')) ~ ');' : '' %}
-{% set heroHasVideo = heroVideoEmbed is not empty %}
-{% set socialIcons = {
-    'instagram': '<svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4Zm0 2a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H7Zm5 3.5A3.5 3.5 0 1 1 8.5 12 3.5 3.5 0 0 1 12 8.5Zm0 2a1.5 1.5 0 1 0 1.5 1.5A1.5 1.5 0 0 0 12 10.5Zm4.75-3.75a.75.75 0 1 1-.75.75.75.75 0 0 1 .75-.75Z"/></svg>',
-    'facebook': '<svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M13 10h2.5l.5-3H13V5.75C13 4.78 13.28 4 14.7 4H16V1a27 27 0 0 0-3-.15C9.9.85 8 2.48 8 5.4V7H5v3h3v9h4Z"/></svg>',
-    'tiktok': '<svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M15 4.5c.6.8 1.5 1.4 2.5 1.6V9c-.9-.02-1.8-.23-2.6-.63v5.08a5.35 5.35 0 1 1-4.7-5.3V10.7a2.35 2.35 0 1 0 2.2 2.32V3h2.6Z"/></svg>',
-    'youtube': '<svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M21.6 7.2a2.5 2.5 0 0 0-1.76-1.77C18.24 5 12 5 12 5s-6.24 0-7.84.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.76 1.77C5.76 19 12 19 12 19s6.24 0 7.84-.43a2.5 2.5 0 0 0 1.76-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15V9l5 3-5 3Z"/></svg>',
-    'spotify': '<svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.39 14.59a.75.75 0 0 1-1.04.22c-2.86-1.75-6.45-2.14-10.69-1.15a.75.75 0 0 1-.33-1.46c4.6-1.07 8.6-.63 11.8 1.32a.75.75 0 0 1 .26 1.07Zm1.04-2.76a.94.94 0 0 1-1.3.28c-3.27-2-8.26-2.57-12.12-1.38a.94.94 0 1 1-.54-1.82c4.36-1.3 9.88-.67 13.6 1.56a.94.94 0 0 1 .36 1.36Zm.1-3.02C13.5 8.44 8.3 8.25 5.14 9.17a1.13 1.13 0 0 1-.64-2.16c3.7-1.1 9.55-.86 14.01 1.43a1.13 1.13 0 0 1-1.08 1.99Z"/></svg>',
-    'x': '<svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M18.9 3.1h2.6l-5.7 6.5 6.7 9.3h-5.3l-4.1-5.4-4.6 5.4H5.8l6.1-7.2-6.5-8.6h5.4l3.7 4.9Z"/></svg>'
-} %}
-<div class="bm-theme">
-<header class="hero {{ heroHasVideo ? 'has-video' : '' }}">
-    {% if heroHasVideo %}
-        <div class="hero-video" aria-hidden="true">
-            <iframe src="{{ heroVideoEmbed }}" title="Video Beats and Moments" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-        </div>
-    {% endif %}
-    <div class="overlay" style="{{ overlayStyle }}"></div>
-    <div class="overlay tint"></div>
-    <div class="hero-content container bm-container" data-animate>
-        <h1 class="eyebrow">Producción musical y sonido profesional</h1>
-        {% if settings.logoPath %}
-            <div class="brand-mark">
-                <img src="{{ asset(settings.logoPath) }}" alt="Logo Beats and Moments">
-            </div>
-        {% endif %}
-        <p class="lead">Creamos la atmósfera sonora perfecta para que tu evento brille. DJ sets a medida, audio premium e iluminación que acompaña cada momento.</p>
-        <div class="hero-actions">
-            <a class="btn primary bm-btn bm-btn--primary" href="#contacto">Reservar fecha</a>
-            {% if socialLinks %}
-                <div class="social-buttons">
-                    {% for social in socialLinks %}
-                        <a class="btn ghost social-btn bm-btn bm-btn--outline" href="{{ social.url }}" target="_blank" rel="noopener noreferrer">
-                            <span class="social-icon" aria-hidden="true">{{ socialIcons[social.type]|raw }}</span>
-                            <span>{{ social.label }}</span>
-                        </a>
-                    {% endfor %}
-                </div>
-            {% endif %}
-        </div>
-        <div class="stats">
-            <div><strong>200+</strong><span>Eventos producidos</span></div>
-            <div><strong>24/7</strong><span>Soporte y coordinación</span></div>
-            <div><strong>BA</strong><span>Cobertura total</span></div>
-        </div>
-    </div>
-</header>
+{# .at marca dónde empieza cada sección: con los efectos, las secciones quedan fijas y no sirven como destino #}
+{% block content %}
+{% set arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>' %}
+{% set mainEvents = events|filter(event => event.detail != '') %}
+{% set moreEvents = events|filter(event => event.detail == '') %}
+<div class="at" id="inicio"></div>
+<section class="hero">
+ <video src="{{ asset('landing/media/pista.mp4') }}" poster="{{ asset('landing/media/pista.jpg') }}" muted loop playsinline preload="metadata" aria-label="Pista llena en un casamiento al aire libre, con luces de colores"></video>
+ <div class="w">
+  <h1>DJ, sonido y luces de un solo equipo</h1>
+  <p class="lead">Para fiestas y eventos en Buenos Aires. Vos invitás a la gente, nosotros nos ocupamos de la pista.</p>
+  <div class="go">{% if waUrl %}<a class="btn wa" href="{{ waUrl }}" target="_blank" rel="noopener">Pedir presupuesto por WhatsApp</a>{% else %}<a class="btn" href="#contacto">Pedir presupuesto</a>{% endif %}<a class="btn o" href="#videos">Ver videos</a></div>
+ </div>
+ <button class="pause" id="pause" type="button">Pausar videos</button>
+</section>
 
-<header class="bm-header">
-    <div class="bm-container bm-header__inner">
-        <a class="bm-brand" href="{{ path('app_landing') }}">
-            {% if settings.logoPath %}
-                <img src="{{ asset(settings.logoPath) }}" alt="Logo Beats and Moments">
-            {% endif %}
-        </a>
-        <button class="bm-menu-toggle"
-                type="button"
-                aria-label="Abrir menú"
-                aria-expanded="false"
-                aria-controls="bmMobileMenu"
-                data-bm-menu-toggle>
-            <span class="bm-menu-toggle__icon" aria-hidden="true"></span>
-        </button>
-        <nav id="bmMobileMenu"
-             class="bm-nav"
-             data-bm-menu-panel
-             hidden>
-            {% if services %}<a href="#servicios">Servicios</a>{% endif %}
-            <a href="#momentos">Momentos</a>
-            {% if events %}<a href="#eventos">Eventos</a>{% endif %}
-            {% if testimonials %}<a href="#testimonios">Testimonios</a>{% endif %}
-            {% if teamMembers %}<a href="#team">Equipo</a>{% endif %}
-            <a class="accent" href="#contacto">Contacto</a>
-        </nav>
-    </div>
-    <div class="bm-menu-overlay" data-bm-menu-overlay hidden></div>
-</header>
+<div class="at" id="nosotros"></div>
+<section class="sec us"><div class="w">
+ <h2 class="r">Cargamos, cableamos, probamos y ponemos música</h2>
+ <div class="t r"><p>En muchas fiestas el DJ es de una empresa, el sonido de otra y las luces de un tercero. Nadie coordina, y cada problema es culpa del otro.</p><p>{{ constant('BRAND', landing) }} existe para que eso no te pase: una sola cabeza pensando el evento, una sola cabina y un solo responsable. Nos quedamos hasta que se apaga la última luz.</p><p><a class="more" href="{{ site }}equipo/">Quiénes somos</a></p></div>
+ <ul class="facts"><li class="r">Respuesta en el día, de 9 a 21</li><li class="r">Prueba de sonido antes de que entre la gente</li><li class="r">Equipos de respaldo en cabina</li><li class="r">CABA y Zona Norte</li></ul>
+</div></section>
 
-<main>
-    {% if services %}
-    <section id="servicios" class="section bm-section" data-animate>
-        <div class="section-header container bm-container">
-            <p class="eyebrow">Qué hacemos</p>
-            <h2>Sonido, música e iluminación que elevan tu celebración</h2>
-            <p>Combinamos tecnología de audio, selección musical y operación en vivo para que cada instancia de tu evento suene impecable.</p>
-        </div>
-        <div class="grid services container bm-container bm-grid bm-grid--3">
-            {% for service in services %}
-                <article class="card bm-card">
-                    <h3>{{ service.title }}</h3>
-                    <p>{{ service.description }}</p>
-                </article>
-            {% endfor %}
-        </div>
-    </section>
-    {% endif %}
-
-    {% if dynamicSections %}
-        <section class="section dynamic-sections bm-section" data-animate>
-            <div class="container dynamic-stack bm-container bm-grid bm-grid--2">
-                {% for section in dynamicSections %}
-                    <article class="dynamic-card bm-card">
-                        <div class="dynamic-card__media">
-                            {% if section.imagePath %}
-                                <img src="{{ asset(section.imagePath)|imagine_filter('dynamic_section') }}" alt="{{ section.title }}" loading="lazy">
-                            {% endif %}
-                        </div>
-                        <div class="dynamic-card__body">
-                            <p class="eyebrow">Especial</p>
-                            <h3>{{ section.title }}</h3>
-                            <p>{{ section.description }}</p>
-                        </div>
-                    </article>
-                {% endfor %}
-            </div>
-        </section>
-    {% endif %}
-
-    <section id="momentos" class="section muted bm-section" data-animate>
-        <div class="container split bm-container bm-grid bm-grid--2">
-            <div class="copy">
-                <p class="eyebrow">Experiencias</p>
-                <h2>Momentos que se viven y se recuerdan</h2>
-                <p>Desde la recepción hasta el último track, nos aseguramos de que el sonido acompañe cada instante. Coordinamos con otros proveedores, probamos cada equipo y mantenemos un flujo musical dinámico.</p>
-                <ul class="checks">
-                    {% for highlight in highlights %}
-                        <li><span>✔</span>{{ highlight.text }}</li>
-                    {% endfor %}
-                </ul>
-                <div class="cta-inline">
-                    <span>¿Querés escuchar propuestas?</span>
-                    <a class="link bm-btn bm-btn--outline" href="#contacto">Hablemos de tu evento</a>
-                </div>
-            </div>
-            <div class="panel bm-card">
-                <div class="panel-header">Line-up para tu día</div>
-                <div class="timeline">
-                    <div class="step">
-                        <div class="bullet">1</div>
-                        <div>
-                            <h4>Curaduría musical</h4>
-                            <p>Playlist y moodboard pensados para tu público y los distintos momentos.</p>
-                        </div>
-                    </div>
-                    <div class="step">
-                        <div class="bullet">2</div>
-                        <div>
-                            <h4>Montaje y pruebas</h4>
-                            <p>Armado temprano, chequeo de niveles y coordinación con proveedores.</p>
-                        </div>
-                    </div>
-                    <div class="step">
-                        <div class="bullet">3</div>
-                        <div>
-                            <h4>Operación en vivo</h4>
-                            <p>DJ y técnicos en sitio para que nada falle y la pista no pare.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    {% if events %}
-    <section id="eventos" class="section bm-section" data-animate>
-        <div class="section-header container bm-container">
-            <p class="eyebrow">Cobertura</p>
-            <h2>Nos sumamos a cualquier formato de evento</h2>
-            <p>Diseñamos el set-up ideal según la capacidad del espacio y la energía que busques transmitir.</p>
-        </div>
-        <div class="grid events container bm-container bm-grid bm-grid--3">
-            {% for event in events %}
-                <article class="card bm-card">
-                    <h3>{{ event.name }}</h3>
-                    <p>{{ event.detail }}</p>
-                    {% if event.location %}
-                        <p class="muted">Cobertura: {{ event.location }}</p>
-                    {% endif %}
-                </article>
-            {% endfor %}
-        </div>
-    </section>
-    {% endif %}
-
-    {% if testimonials %}
-    <section id="testimonios" class="section muted bm-section" data-animate>
-        <div class="section-header container bm-container">
-            <p class="eyebrow">Confianza</p>
-            <h2>Lo que dicen quienes ya celebraron con nosotros</h2>
-        </div>
-        <div class="grid testimonials container bm-container bm-grid bm-grid--3">
-            {% for testimonial in testimonials %}
-                <article class="card bm-card">
-                    <p class="quote">“{{ testimonial.quote }}”</p>
-                    <p class="author">{{ testimonial.name }}</p>
-                </article>
-            {% endfor %}
-        </div>
-    </section>
-    {% endif %}
-
-    {% if teamMembers %}
-        <section id="team" class="section bm-section" data-animate>
-            <div class="section-header container bm-container">
-                <p class="eyebrow">Nuestro equipo</p>
-                <h2>Artistas residentes</h2>
-            </div>
-            <div class="bm-team-grid container bm-container">
-                {% for member in teamMembers %}
-                    {% set handle = member.handle %}
-                    <article class="bm-team-card">
-                        <div class="bm-team-initial">{{ member.name|slice(0, 1)|upper }}</div>
-                        <div class="bm-team-name">{{ member.name }}</div>
-                        <div class="bm-team-role">{{ member.role }}</div>
-                        {% if handle %}
-                            {% set instagramHandle = handle starts with('@') ? handle|slice(1) : handle %}
-                            <a class="bm-team-handle" href="https://www.instagram.com/{{ instagramHandle }}" target="_blank" rel="noopener noreferrer">
-                                {{ handle starts with('@') ? handle : '@' ~ handle }}
-                            </a>
-                        {% endif %}
-                    </article>
-                {% endfor %}
-            </div>
-        </section>
-    {% endif %}
-
-    <section id="contacto" class="section contact bm-section" data-animate>
-        <div class="container split bm-container bm-grid bm-grid--2">
-            <div class="copy">
-                <p class="eyebrow">Agenda</p>
-                <h2>Contanos sobre tu próximo evento</h2>
-                <p>En menos de 24 horas coordinamos una llamada para entender lo que necesitás y compartirte una propuesta completa de sonido, DJ e iluminación.</p>
-                <div class="badge">Buenos Aires y alrededores</div>
-            </div>
-            <div class="panel form-panel bm-card">
-                <h3>Formulario de contacto</h3>
-                {% if errors %}
-                    <div class="alert error" role="alert">
-                        <ul>
-                            {% for error in errors %}
-                                <li>{{ error }}</li>
-                            {% endfor %}
-                        </ul>
-                    </div>
-                {% endif %}
-                <form method="post" action="{{ path('app_landing') }}#contacto" class="contact-form">
-                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('contact') }}" data-controller="csrf-protection">
-                    <div class="bm-hp" aria-hidden="true">
-                        <label for="website">No completar</label>
-                        <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
-                    </div>
-                    <div class="field">
-                        <label for="name">Nombre y apellido</label>
-                        <input type="text" id="name" name="name" value="{{ formData.name }}" placeholder="Tu nombre" maxlength="120" autocomplete="name" required>
-                    </div>
-                    <div class="field">
-                        <label for="email">Correo electrónico</label>
-                        <input type="email" id="email" name="email" value="{{ formData.email }}" placeholder="tu@email.com" maxlength="180" autocomplete="email" required>
-                    </div>
-                    <div class="field">
-                        <label for="eventDate">Fecha del evento</label>
-                        <input type="text" id="eventDate" name="eventDate" value="{{ formData.eventDate }}" placeholder="DD/MM/AAAA (opcional)" maxlength="120">
-                    </div>
-                    <div class="field">
-                        <label for="message">¿Qué necesitás?</label>
-                        <textarea id="message" name="message" rows="4" placeholder="Contanos el estilo, cantidad de invitados, lugar..." maxlength="5000" required>{{ formData.message }}</textarea>
-                    </div>
-                    {% if recaptchaSiteKey %}
-                        <div class="field">
-                            <div class="g-recaptcha" data-sitekey="{{ recaptchaSiteKey }}"></div>
-                        </div>
-                    {% endif %}
-                    <button class="btn primary bm-btn bm-btn--primary" type="submit">Enviar mensaje</button>
-                    <p class="form-footnote">También podés escribirnos directo por {{ whatsappUrl ? 'Instagram o WhatsApp' : 'Instagram' }}.</p>
-                </form>
-            </div>
-        </div>
-    </section>
-</main>
-
-<footer class="bm-footer">
-    <div class="bm-container bm-footer__grid">
-        <div class="bm-footer__brand">
-            <div class="bm-footer__title">{{ settings.title ?? 'Beats and Moments' }}</div>
-            {% if settings.metaDescription %}
-                <p class="bm-footer__text">{{ settings.metaDescription }}</p>
-            {% endif %}
-        </div>
-        <div class="bm-footer__nav">
-            <p class="bm-footer__label">Navegación</p>
-            {% if services %}<a href="#servicios">Servicios</a>{% endif %}
-            {% if events %}<a href="#eventos">Eventos</a>{% endif %}
-            {% if teamMembers %}<a href="#team">Equipo</a>{% endif %}
-            <a href="#contacto">Contacto</a>
-        </div>
-            <div class="bm-footer__social">
-            <p class="bm-footer__label">Redes</p>
-            <div class="bm-footer__social-links">
-                {% for social in socialLinks %}
-                    <a href="{{ social.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ social.label }}">
-                        <span aria-hidden="true">{{ socialIcons[social.type]|raw }}</span>
-                        <span class="bm-footer__social-name">{{ social.label }}</span>
-                    </a>
-                {% endfor %}
-            </div>
-        </div>
-    </div>
-    <div class="bm-footer__bottom bm-container">
-        <span>© {{ "now"|date("Y") }} {{ settings.title ?? 'Beats and Moments' }}. Todos los derechos reservados.</span>
-        <div class="bm-footer__legal">
-            <a href="{{ path('app_privacy_policy') }}">Política de privacidad</a>
-            <a href="{{ path('app_terms_of_service') }}">Términos de servicio</a>
-        </div>
-    </div>
-</footer>
-
-{% if whatsappUrl %}
-<a class="whatsapp" href="{{ whatsappUrl }}" target="_blank" rel="noopener noreferrer" aria-label="Abrir chat de WhatsApp">
-    <span>WhatsApp</span>
-</a>
+<div class="at" id="eventos"></div>
+{% if events %}
+<section class="sec ev"><div class="w">
+ <h2 class="r">Qué estás festejando</h2>
+ <p class="lead r">Un casamiento no se musicaliza como una fiesta de egresados. Cambia la música, cambia el equipo y cambia el manejo de los momentos.</p>
+ {% if mainEvents %}
+ <div class="big">
+  {% for event in mainEvents %}<a class="r" href="{{ event.url ?? '#contacto' }}"><b>{{ event.name }}</b><span>{{ event.detail }}</span>{{ arrow|raw }}</a>{% endfor %}
+ </div>
+ {% endif %}
+ {% if moreEvents %}
+ <details class="all"><summary>Ver todos los tipos de evento</summary><div class="tags">{% for event in moreEvents %}<a href="{{ event.url ?? '#contacto' }}">{{ event.name }}</a>{% endfor %}</div></details>
+ {% endif %}
+</div></section>
 {% endif %}
-</div>
+
+<div class="at" id="servicios"></div>
+{% if services %}
+<section class="sec"><div class="w">
+ <h2 class="r">Contratá uno o llevate todo</h2>
+ <p class="lead r">Cada servicio se puede pedir por separado. Juntos tienen una ventaja simple: la cabina, los parlantes y las luces se hablan entre sí.</p>
+ <div class="cards">
+  {% for service in services %}
+  <a class="r" href="{{ service.url ?? '#contacto' }}"><div class="im">{% if service.imagePath %}<img src="{{ asset(service.imagePath) }}" alt="" loading="lazy">{% endif %}</div><h3>{{ service.title }}</h3><p>{{ service.description }}</p></a>
+  {% endfor %}
+ </div>
+ <div class="note r"><p>¿Ya tenés DJ? Llevamos sonido e iluminación con técnico incluido.</p><a class="btn" href="{{ site }}servicios/">Ver todos los servicios</a></div>
+</div></section>
+{% endif %}
+
+<div class="at" id="como"></div>
+<section class="sec how"><div class="w">
+ <video class="r" src="{{ asset('landing/media/armado.mp4') }}" poster="{{ asset('landing/media/armado.jpg') }}" muted loop playsinline preload="none" aria-label="El armado de un casamiento en un parque: cables, luces, estructura y pista"></video>
+ <div><h2 class="r">Del primer mensaje al último tema</h2>
+ <ol>
+  <li class="r"><b>1</b><div><h3>Nos escribís</h3><p>Fecha, zona o salón y cantidad aproximada de invitados.</p></div></li>
+  <li class="r"><b>2</b><div><h3>Presupuesto en el día</h3><p>Detallado: qué incluye, cuántas horas y qué pasa con la hora extra.</p></div></li>
+  <li class="r"><b>3</b><div><h3>Señás y la fecha es tuya</h3><p>No trabajamos con dobles reservas.</p></div></li>
+  <li class="r"><b>4</b><div><h3>Reunión previa</h3><p>En {{ constant('ADDRESS', landing) }} o por videollamada, para definir música, momentos y rider técnico.</p></div></li>
+  <li class="r"><b>5</b><div><h3>La fiesta</h3><p>Llegamos antes, armamos y probamos el sonido antes de que entre la gente.</p></div></li>
+ </ol><p><a class="more" href="{{ site }}como-trabajamos/">Cómo trabajamos, en detalle</a></p></div>
+</div></section>
+
+<div class="at" id="videos"></div>
+<section class="sec">
+ <div class="w vh"><div class="r"><h2>Mirá cómo laburamos</h2><p class="lead">Armados, fiestas y charlas de cabina{% if settings.instagramUrl %} en <a class="more" style="padding:0" href="{{ settings.instagramUrl }}" target="_blank" rel="noopener">{{ landing.handle(settings.instagramUrl) }}</a>{% endif %}</p></div>
+ <div class="arr"><button id="prev" type="button" aria-label="Videos anteriores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button id="next" type="button" aria-label="Más videos">{{ arrow|raw }}</button></div></div>
+ <div class="reels" id="reels" tabindex="0" role="region" aria-label="Videos de Instagram">
+  {% for reel in constant('REELS', landing) %}
+  <a href="https://www.instagram.com/{{ reel[0] }}/" target="_blank" rel="noopener"><div class="im"><img src="{{ asset('landing/media/reel-' ~ reel[1] ~ '.jpg') }}" alt="" loading="lazy"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="23" fill="#5ce1e6"/>{% if reel[0] starts with 'reel/' %}<path d="M18 14v18l14-9z"/>{% else %}<path d="M13 23h19m-8-8 8 8-8 8" fill="none" stroke="#000" stroke-width="2.5"/>{% endif %}</svg></div><p>{{ reel[2] }}</p></a>
+  {% endfor %}
+ </div>
+</section>
+
+{% if testimonials %}
+<section class="sec" id="testimonios"><div class="w">
+ <h2 class="r">Lo que dicen los que ya festejaron</h2>
+ <div class="op">{% for testimonial in testimonials %}<blockquote class="r">{{ testimonial.quote }}<cite>{{ testimonial.name }}</cite></blockquote>{% endfor %}</div>
+</div></section>
+{% endif %}
+
+<div class="at" id="zonas"></div>
+<section class="sec zo"><div class="w">
+ <h2 class="r">Salimos de {{ constant('NEIGHBORHOOD', landing) }} y llegamos a toda Zona Norte</h2>
+ <p class="lead r">Con equipos y logística propios. Si tu evento queda un poco más lejos, consultanos igual: muchas veces se puede.</p>
+ <div class="g">
+  {% for name, zone in constant('ZONES', landing) %}
+  <div class="r"><h3><a href="{{ site ~ zone[0] }}">{{ name }}</a></h3><div class="zl">{% for place in zone[1] %}<a href="{{ site ~ zone[0] ~ place[0] }}/">{{ place[1] }}</a>{% endfor %}</div></div>
+  {% endfor %}
+ </div>
+</div></section>
+
+<div class="at" id="guias"></div>
+<section class="sec gu"><div class="w">
+ <h2 class="r">Decidí con datos, no con verso</h2>
+ <p class="lead r">Antes de señar con nadie, nosotros incluidos, conviene entender qué estás contratando.</p>
+ <div class="tools">
+  <a class="r" href="{{ site }}guias/calculadora-de-sonido/"><h3>Calculadora de sonido</h3><p>Ponés invitados, lugar y tipo de fiesta, y te dice cuántos watts, qué cajas y qué toma pedirle al salón.</p><b>Calcular el sonido</b></a>
+  <a class="r" href="{{ site }}guias/armador-de-cronograma/"><h3>Armador de cronograma</h3><p>Elegís horario y momentos, y te devuelve la noche ordenada: recepción, cena, vals, tandas y cierre.</p><b>Armar el cronograma</b></a>
+ </div>
+ <div class="gl">{% for guide in constant('GUIDES', landing) %}<a class="r" href="{{ site }}guias/{{ guide[0] }}/"><b>{{ guide[1] }}</b>{{ guide[2] }}</a>{% endfor %}</div>
+ <a class="more" href="{{ site }}guias/">Ver todas las guías</a>
+</div></section>
+
+<div class="at" id="preguntas"></div>
+<section class="sec fq"><div class="w"><h2 class="r">Lo que todos preguntan</h2><div>{% for item in landing.faq(settings.whatsappNumber) %}<details class="r"><summary>{{ item[0] }}</summary><p>{{ item[1] }}</p></details>{% endfor %}</div></div></section>
+
+<div class="at" id="contacto"></div>
+<section class="sec co"><div class="w">
+ <div><h2 class="r">¿Armamos tu fiesta?</h2><p class="lead r">Con estos datos te pasamos un presupuesto detallado en el día, sin compromiso.</p>
+ <ul class="dat r">{% if settings.whatsappNumber %}<li>WhatsApp y teléfono: <a href="tel:+{{ settings.whatsappNumber }}">{{ landing.phone(settings.whatsappNumber) }}</a></li>{% endif %}<li>{{ constant('HOURS', landing) }}</li><li><a href="https://www.google.com/maps/search/?api=1&amp;query={{ (constant('ADDRESS', landing) ~ ' CABA')|url_encode }}" target="_blank" rel="noopener">{{ constant('ADDRESS', landing) }}, {{ constant('NEIGHBORHOOD', landing) }}, CABA</a></li>
+ {% for social in socialLinks %}<li><a href="{{ social.url }}" target="_blank" rel="noopener">{{ social.type == 'instagram' ? landing.handle(social.url) : social.label }}</a></li>{% endfor %}</ul></div>
+ <div class="r">
+ {% if waBase %}
+ <form id="form" data-wa="{{ waBase }}">
+  <div><label for="tipo">Qué festejás</label><select id="tipo"><option value="">Elegí una opción</option>{% for event in events %}<option>{{ event.name }}</option>{% endfor %}<option>Otro evento</option></select></div>
+  <div><label for="fecha">Fecha</label><input id="fecha" type="date"></div>
+  <div><label for="zona">Zona o salón</label><input id="zona" type="text" placeholder="Ej.: Palermo"></div>
+  <div><label for="inv">Invitados</label><input id="inv" type="number" min="1" inputmode="numeric" placeholder="Ej.: 120"></div>
+  <fieldset><legend>Qué te interesa</legend><div class="ch">{% for option in ['DJ', 'Sonido', 'Iluminación', 'Pantallas y efectos'] %}<label><input type="checkbox" value="{{ option }}"{{ loop.index < 4 ? ' checked' }}><span>{{ option }}</span></label>{% endfor %}</div></fieldset>
+  <a class="btn" id="send" href="{{ waUrl }}" target="_blank" rel="noopener">Mandar por WhatsApp</a>
+  <p class="msg" id="msg" aria-live="polite">Para cotizarte mejor, sumá la fecha, la zona y los invitados.</p>
+ </form>
+ {% endif %}
+ <details class="mail"{{ errors or not waBase ? ' open' }}><summary>{{ waBase ? '¿Preferís que te respondamos por correo?' : 'Escribinos' }}</summary>
+ <form method="post" action="{{ path('app_landing') }}#contacto" class="contact-form">
+  <input type="hidden" name="_csrf_token" value="{{ csrf_token('contact') }}" data-controller="csrf-protection">
+  <div class="hp" aria-hidden="true"><label for="website">No completar</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
+  {% if errors %}<div class="alert error" role="alert"><ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>{% endif %}
+  <div><label for="name">Nombre y apellido</label><input type="text" id="name" name="name" value="{{ formData.name }}" maxlength="120" autocomplete="name" required></div>
+  <div><label for="email">Correo electrónico</label><input type="email" id="email" name="email" value="{{ formData.email }}" maxlength="180" autocomplete="email" required></div>
+  <div class="f"><label for="eventDate">Fecha del evento (opcional)</label><input type="text" id="eventDate" name="eventDate" value="{{ formData.eventDate }}" placeholder="DD/MM/AAAA" maxlength="120"></div>
+  <div class="f"><label for="message">Qué necesitás</label><textarea id="message" name="message" rows="4" placeholder="Zona, cantidad de invitados, servicios..." maxlength="5000" required>{{ formData.message }}</textarea></div>
+  {% if recaptchaSiteKey %}<div class="f"><div class="g-recaptcha" data-sitekey="{{ recaptchaSiteKey }}"></div></div>{% endif %}
+  <button class="btn" type="submit">Enviar mensaje</button>
+ </form></details>
+ </div>
+</div></section>
 {% endblock %}

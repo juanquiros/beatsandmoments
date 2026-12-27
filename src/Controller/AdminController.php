@@ -423,6 +423,7 @@ class AdminController extends AbstractController
         ContentProvider $contentProvider,
         EntityManagerInterface $entityManager,
         SettingsProvider $settingsProvider,
+        ImageUploader $imageUploader,
     ): Response {
         $message = null;
         $errors = [];
@@ -433,9 +434,23 @@ class AdminController extends AbstractController
             if ($action === 'add_service') {
                 $title = trim((string) $request->request->get('service_title'));
                 $description = trim((string) $request->request->get('service_description'));
+                $url = trim((string) $request->request->get('service_url'));
+                $image = null;
 
                 if ($title === '' || $description === '') {
                     $errors[] = 'Completá el título y la descripción del servicio.';
+                }
+
+                if ($this->findInvalidUrls(['enlace' => $url]) !== []) {
+                    $errors[] = 'El enlace tiene que empezar con http:// o https://.';
+                }
+
+                if ($errors === [] && $request->files->get('service_image') instanceof UploadedFile) {
+                    try {
+                        $image = $imageUploader->upload($request->files->get('service_image'), 'service', 900, 1200);
+                    } catch (InvalidImageException $exception) {
+                        $errors[] = $exception->getMessage();
+                    }
                 }
 
                 if (empty($errors)) {
@@ -443,6 +458,8 @@ class AdminController extends AbstractController
                         ->setTitle($title)
                         ->setDescription($description)
                         ->setIcon('')
+                        ->setImagePath($image)
+                        ->setUrl($url !== '' ? $url : null)
                         ->setPosition($contentProvider->nextServicePosition());
 
                     $entityManager->persist($service);
@@ -455,9 +472,23 @@ class AdminController extends AbstractController
                 $id = (int) $request->request->get('service_id');
                 $title = trim((string) $request->request->get('service_title'));
                 $description = trim((string) $request->request->get('service_description'));
+                $url = trim((string) $request->request->get('service_url'));
+                $image = null;
 
                 if ($title === '' || $description === '') {
                     $errors[] = 'Completá el título y la descripción del servicio.';
+                }
+
+                if ($this->findInvalidUrls(['enlace' => $url]) !== []) {
+                    $errors[] = 'El enlace tiene que empezar con http:// o https://.';
+                }
+
+                if ($errors === [] && $request->files->get('service_image') instanceof UploadedFile) {
+                    try {
+                        $image = $imageUploader->upload($request->files->get('service_image'), 'service', 900, 1200);
+                    } catch (InvalidImageException $exception) {
+                        $errors[] = $exception->getMessage();
+                    }
                 }
 
                 $service = $entityManager->getRepository(ServiceItem::class)->find($id);
@@ -468,7 +499,11 @@ class AdminController extends AbstractController
                 if (empty($errors) && $service) {
                     $service
                         ->setTitle($title)
-                        ->setDescription($description);
+                        ->setDescription($description)
+                        ->setUrl($url !== '' ? $url : null);
+                    if ($image !== null) {
+                        $service->setImagePath($image);
+                    }
                     $entityManager->flush();
                     $message = 'Servicio actualizado.';
                 }
@@ -600,17 +635,21 @@ class AdminController extends AbstractController
             if ($action === 'add_event') {
                 $name = trim((string) $request->request->get('event_name'));
                 $detail = trim((string) $request->request->get('event_detail'));
-                $location = trim((string) $request->request->get('event_location'));
+                $url = trim((string) $request->request->get('event_url'));
 
-                if ($name === '' || $detail === '') {
-                    $errors[] = 'Completá el nombre y la descripción del evento.';
+                if ($name === '') {
+                    $errors[] = 'Completá el nombre del evento.';
+                }
+
+                if ($this->findInvalidUrls(['enlace' => $url]) !== []) {
+                    $errors[] = 'El enlace tiene que empezar con http:// o https://.';
                 }
 
                 if (empty($errors)) {
                     $event = (new EventHighlight())
                         ->setName($name)
                         ->setDetail($detail)
-                        ->setLocation($location !== '' ? $location : null)
+                        ->setUrl($url !== '' ? $url : null)
                         ->setPosition($contentProvider->nextEventPosition());
 
                     $entityManager->persist($event);
@@ -623,10 +662,14 @@ class AdminController extends AbstractController
                 $id = (int) $request->request->get('event_id');
                 $name = trim((string) $request->request->get('event_name'));
                 $detail = trim((string) $request->request->get('event_detail'));
-                $location = trim((string) $request->request->get('event_location'));
+                $url = trim((string) $request->request->get('event_url'));
 
-                if ($name === '' || $detail === '') {
-                    $errors[] = 'Completá el nombre y la descripción del evento.';
+                if ($name === '') {
+                    $errors[] = 'Completá el nombre del evento.';
+                }
+
+                if ($this->findInvalidUrls(['enlace' => $url]) !== []) {
+                    $errors[] = 'El enlace tiene que empezar con http:// o https://.';
                 }
 
                 $event = $entityManager->getRepository(EventHighlight::class)->find($id);
@@ -638,7 +681,7 @@ class AdminController extends AbstractController
                     $event
                         ->setName($name)
                         ->setDetail($detail)
-                        ->setLocation($location !== '' ? $location : null);
+                        ->setUrl($url !== '' ? $url : null);
                     $entityManager->flush();
                     $message = 'Evento actualizado.';
                 }

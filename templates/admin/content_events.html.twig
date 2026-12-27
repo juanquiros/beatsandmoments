@@ -1,14 +1,14 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Eventos y coberturas | Beats and Moments{% endblock %}
+{% block title %}Tipos de evento | Beats and Moments{% endblock %}
 
 {% block body %}
     <div class="page-shell admin-shell">
         <header class="admin-header">
             <div>
                 <p class="eyebrow">Contenido</p>
-                <h1>Eventos y coberturas</h1>
-                <p class="muted">Configurá eventos producidos y zonas de cobertura.</p>
+                <h1>Tipos de evento</h1>
+                <p class="muted">Se muestran en “Qué estás festejando” y en el formulario de presupuesto.</p>
             </div>
             <div class="admin-actions">
                 <a class="btn ghost" href="{{ path('app_admin_content') }}">Volver a contenidos</a>
@@ -40,10 +40,10 @@
             <div class="panel-card__content">
                 <div class="panel-header">
                     <div>
-                        <p class="eyebrow">Eventos y coberturas</p>
-                        <h3>Dónde sonamos</h3>
+                        <p class="eyebrow">Tipos de evento</p>
+                        <h3>Qué festejan tus clientes</h3>
                     </div>
-                    <div class="muted">Configura los eventos producidos y las zonas de cobertura.</div>
+                    <div class="muted">Se muestran en el orden en que están cargados.</div>
                 </div>
                 <div class="pill-list">
                     {% for event in events %}
@@ -51,8 +51,8 @@
                             <div class="pill__body">
                                 <strong>{{ event.name }}</strong>
                                 <small>{{ event.detail }}</small>
-                                {% if event.location %}
-                                    <small class="muted">{{ event.location }}</small>
+                                {% if event.url %}
+                                    <small class="muted">{{ event.url }}</small>
                                 {% endif %}
                             </div>
                             <div class="pill__actions">
@@ -73,12 +73,12 @@
                                 <input id="event_name_{{ event.id }}" name="event_name" type="text" maxlength="180" value="{{ event.name }}" required>
                             </div>
                             <div class="field">
-                                <label for="event_detail_{{ event.id }}">Descripción</label>
-                                <textarea id="event_detail_{{ event.id }}" name="event_detail" rows="2" required>{{ event.detail }}</textarea>
+                                <label for="event_detail_{{ event.id }}">Descripción (sin descripción, va en “Ver todos los tipos de evento”)</label>
+                                <textarea id="event_detail_{{ event.id }}" name="event_detail" rows="2">{{ event.detail }}</textarea>
                             </div>
                             <div class="field">
-                                <label for="event_location_{{ event.id }}">Lugar o cobertura</label>
-                                <input id="event_location_{{ event.id }}" name="event_location" type="text" maxlength="180" value="{{ event.location }}">
+                                <label for="event_url_{{ event.id }}">Enlace (opcional)</label>
+                                <input id="event_url_{{ event.id }}" name="event_url" type="url" maxlength="255" value="{{ event.url }}">
                             </div>
                             <div class="panel-card__actions">
                                 <button class="btn secondary" type="submit">Guardar cambios</button>
@@ -95,15 +95,15 @@
                 <input type="hidden" name="action" value="add_event">
                 <div class="field">
                     <label for="event_name">Nombre del evento</label>
-                    <input id="event_name" name="event_name" type="text" maxlength="180" placeholder="Casamientos y fiestas sociales" required>
+                    <input id="event_name" name="event_name" type="text" maxlength="180" placeholder="Casamientos" required>
                 </div>
                 <div class="field">
-                    <label for="event_detail">Descripción</label>
-                    <textarea id="event_detail" name="event_detail" rows="2" placeholder="Recepción cálida, baile sin cortes..." required></textarea>
+                    <label for="event_detail">Descripción (sin descripción, va en “Ver todos los tipos de evento”)</label>
+                    <textarea id="event_detail" name="event_detail" rows="2" placeholder="Recepción cálida, baile sin cortes..."></textarea>
                 </div>
                 <div class="field">
-                    <label for="event_location">Lugar o cobertura</label>
-                    <input id="event_location" name="event_location" type="text" maxlength="180" placeholder="Buenos Aires / AMBA">
+                    <label for="event_url">Enlace (opcional)</label>
+                    <input id="event_url" name="event_url" type="url" maxlength="255" placeholder="https://">
                 </div>
                 <div class="panel-card__actions">
                     <button class="btn primary" type="submit">Agregar evento</button>

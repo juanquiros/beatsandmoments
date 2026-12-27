@@ -61,7 +61,7 @@
                                 </form>
                             </div>
                         </div>
-                        <form method="post" class="form-grid">
+                        <form method="post" enctype="multipart/form-data" class="form-grid">
                             <input type="hidden" name="_csrf_token" value="{{ csrf_token('admin') }}" data-controller="csrf-protection">
                             <input type="hidden" name="action" value="edit_service">
                             <input type="hidden" name="service_id" value="{{ service.id }}">
@@ -73,6 +73,14 @@
                                 <label for="service_description_{{ service.id }}">Descripción</label>
                                 <textarea id="service_description_{{ service.id }}" name="service_description" rows="2" required>{{ service.description }}</textarea>
                             </div>
+                            <div class="field">
+                                <label for="service_url_{{ service.id }}">Enlace (opcional)</label>
+                                <input id="service_url_{{ service.id }}" name="service_url" type="url" maxlength="255" value="{{ service.url }}" placeholder="https://">
+                            </div>
+                            <div class="field">
+                                <label for="service_image_{{ service.id }}">Foto vertical{{ service.imagePath ? ' (dejar vacío para no cambiarla)' }}</label>
+                                <input id="service_image_{{ service.id }}" name="service_image" type="file" accept="image/jpeg,image/png,image/webp">
+                            </div>
                             <div class="panel-card__actions">
                                 <button class="btn secondary" type="submit">Guardar cambios</button>
                             </div>
@@ -83,7 +91,7 @@
                 </div>
             </div>
             <div class="panel-divider"></div>
-            <form method="post" class="form-grid">
+            <form method="post" enctype="multipart/form-data" class="form-grid">
                 <input type="hidden" name="_csrf_token" value="{{ csrf_token('admin') }}" data-controller="csrf-protection">
                 <input type="hidden" name="action" value="add_service">
                 <div class="field">
@@ -94,6 +102,14 @@
                     <label for="service_description">Descripción</label>
                     <textarea id="service_description" name="service_description" rows="2" placeholder="Curaduría musical personalizada" required></textarea>
                 </div>
+                            <div class="field">
+                                <label for="service_url">Enlace (opcional)</label>
+                                <input id="service_url" name="service_url" type="url" maxlength="255" value="" placeholder="https://">
+                            </div>
+                            <div class="field">
+                                <label for="service_image">Foto vertical</label>
+                                <input id="service_image" name="service_image" type="file" accept="image/jpeg,image/png,image/webp">
+                            </div>
                 <div class="panel-card__actions">
                     <button class="btn primary" type="submit">Agregar servicio</button>
                 </div>

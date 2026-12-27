@@ -16,12 +16,12 @@
         <meta name="twitter:card" content="summary_large_image">
         <meta property="og:title" content="{{ siteTitle }}">
         <meta property="og:description" content="{{ siteDescription }}">
-        {% if siteMetaImage %}
-            <meta property="og:image" content="{{ asset(siteMetaImage)|imagine_filter('social_share') }}">
-        {% endif %}
+        <meta property="og:image" content="{{ siteMetaImage ? asset(siteMetaImage)|imagine_filter('social_share') : absolute_url(asset('landing/servicios/sonido.jpg')) }}">
+        {% block fonts %}
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+        {% endblock %}
         <link rel="icon" href="{{ siteFavicon ? asset(siteFavicon) : asset('favicon.svg') }}">
         {% block stylesheets %}{% endblock %}
 

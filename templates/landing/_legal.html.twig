@@ -1,0 +1,17 @@
+{% extends 'landing/_layout.html.twig' %}
+
+{% block title %}{{ heading }} | {{ constant('BRAND', landing) }}{% endblock %}
+
+{% block content %}
+<section class="sec legal"><div class="w">
+ <h1>{{ heading }}</h1>
+ <div class="policy-content">
+ {% if text %}
+  {# Con editor viene HTML; si es texto simple se respetan los saltos de línea #}
+  {{ (text matches '/<[a-z][^>]*>/i' ? text : text|e|nl2br)|sanitize_html('legal') }}
+ {% else %}
+  <p>Este texto todavía no está disponible.</p>
+ {% endif %}
+ </div>
+</div></section>
+{% endblock %}

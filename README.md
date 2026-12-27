@@ -8,7 +8,7 @@ Landing con panel de administración. Symfony 7.4, PHP 8.3 y MariaDB 10.11.
 docker compose up -d
 composer install
 php bin/console doctrine:migrations:migrate
-php bin/console app:seed-content
+php bin/console app:load-landing-content
 php bin/console app:create-admin tu@correo.com
 ```
 
@@ -28,7 +28,7 @@ php bin/phpunit
 cp .env.prod.example .env.prod.local   # completar los valores
 docker compose -f compose.prod.yaml --env-file .env.prod.local up -d --build
 docker exec -it -u www-data beatsandmoments-app php bin/console app:create-admin tu@correo.com
-docker exec -u www-data beatsandmoments-app php bin/console app:seed-content
+docker exec -u www-data beatsandmoments-app php bin/console app:load-landing-content
 ```
 
 Las migraciones corren al arrancar. En Nginx Proxy Manager el destino es `http://beatsandmoments-app:80`,

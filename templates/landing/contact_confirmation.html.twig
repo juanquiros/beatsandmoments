@@ -1,22 +1,11 @@
-{% extends 'base.html.twig' %}
+{% extends 'landing/_layout.html.twig' %}
 
-{% block title %}Mensaje enviado | Beats and Moments{% endblock %}
+{% block title %}Mensaje enviado | {{ constant('BRAND', landing) }}{% endblock %}
 
-{% set whatsappUrl = settings.whatsappNumber ? 'https://wa.me/' ~ settings.whatsappNumber ~ (settings.whatsappMessage ? '?text=' ~ settings.whatsappMessage|url_encode : '') : null %}
-
-{% block body %}
-    <main class="page-shell confirmation-shell">
-        <section class="confirmation-card">
-            <div class="status-icon success" aria-hidden="true">✓</div>
-            <p class="eyebrow">Contacto enviado</p>
-            <h1>¡Gracias por escribirnos!</h1>
-            <p class="lead">Tu mensaje ya está en nuestras manos. En menos de 24 horas te respondemos para coordinar los detalles de tu evento.</p>
-            <div class="actions">
-                <a class="btn primary" href="{{ path('app_landing') }}#contacto">Volver al sitio</a>
-                {% if whatsappUrl %}
-                <a class="btn ghost" href="{{ whatsappUrl }}" target="_blank" rel="noopener">Abrir WhatsApp</a>
-                {% endif %}
-            </div>
-        </section>
-    </main>
+{% block content %}
+<section class="sec legal"><div class="w">
+ <h1>¡Gracias por escribirnos!</h1>
+ <p class="lead">Recibimos tu mensaje. Te respondemos en el día, de 9 a 21.</p>
+ <div class="go"><a class="btn" href="{{ path('app_landing') }}">Volver al inicio</a>{% if waUrl %}<a class="btn o" href="{{ waUrl }}" target="_blank" rel="noopener">Escribir por WhatsApp</a>{% endif %}</div>
+</div></section>
 {% endblock %}

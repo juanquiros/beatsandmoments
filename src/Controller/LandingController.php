@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\ContactMessage;
 use App\Entity\Visit;
 use App\Service\ContentProvider;
+use App\Service\LandingContent;
 use App\Service\SettingsProvider;
 use DateTimeImmutable;
 use Psr\Log\LoggerInterface;
@@ -126,7 +127,7 @@ class LandingController extends AbstractController
                             ->from($fromAddress)
                             ->to($recipient)
                             ->replyTo($contactMessage->getEmail())
-                            ->subject('Nuevo mensaje de contacto - Beats and Moments')
+                            ->subject('Nuevo mensaje de contacto - ' . LandingContent::BRAND)
                             ->html(<<<HTML
                                 <p><strong>Nombre:</strong> {$safeName}</p>
                                 <p><strong>Correo:</strong> {$safeEmail}</p>
@@ -154,42 +155,19 @@ class LandingController extends AbstractController
 
         $services = $contentProvider->getServices();
 
-        $highlights = [
-            [
-                'title' => 'Experiencia en vivo',
-                'text' => 'Más de 200 eventos producidos con pistas dinámicas que mantienen la pista encendida.',
-            ],
-            [
-                'title' => 'Atención personalizada',
-                'text' => 'Un equipo que escucha tus ideas, propone, y arma un plan musical completo.',
-            ],
-            [
-                'title' => 'Cobertura en Buenos Aires',
-                'text' => 'Nos movemos por toda la provincia y alrededores para llegar donde sea tu celebración.',
-            ],
-        ];
-
         $events = $contentProvider->getEvents();
 
         $testimonials = $contentProvider->getTestimonials();
-
-        $dynamicSections = $contentProvider->getDynamicSections();
-
-        $teamMembers = $contentProvider->getTeamMembers();
 
         $socialLinks = $this->buildSocialLinks($settings);
 
         return $this->render('landing/index.html.twig', [
             'services' => $services,
-            'highlights' => $highlights,
             'events' => $events,
             'testimonials' => $testimonials,
             'formData' => $formData,
             'errors' => $errors,
             'settings' => $settings,
-            'dynamicSections' => $dynamicSections,
-            'teamMembers' => $teamMembers,
-            'heroVideoEmbed' => $this->buildYoutubeEmbed($settings->getHeroVideoUrl()),
             'socialLinks' => $socialLinks,
             'recaptchaSiteKey' => $hasRecaptcha ? $recaptchaSiteKey : null,
         ], new Response(status: $status));
@@ -208,9 +186,10 @@ class LandingController extends AbstractController
     {
         $settings = $settingsProvider->getSettings();
 
-        return $this->render('landing/privacy_policy.html.twig', [
+        return $this->render('landing/_legal.html.twig', [
             'settings' => $settings,
-            'socialLinks' => $this->buildSocialLinks($settings),
+            'heading' => 'Política de privacidad',
+            'text' => $settings->getPrivacyPolicy(),
         ]);
     }
 
@@ -219,49 +198,11 @@ class LandingController extends AbstractController
     {
         $settings = $settingsProvider->getSettings();
 
-        return $this->render('landing/terms_of_service.html.twig', [
+        return $this->render('landing/_legal.html.twig', [
             'settings' => $settings,
-            'socialLinks' => $this->buildSocialLinks($settings),
+            'heading' => 'Términos de servicio',
+            'text' => $settings->getTermsOfService(),
         ]);
-    }
-
-    private function buildYoutubeEmbed(?string $rawUrl): ?string
-    {
-        if ($rawUrl === null || trim($rawUrl) === '') {
-            return null;
-        }
-
-        $patterns = [
-            '~youtu\.be/([\w-]{11})~i',
-            '~youtube\.com/(?:watch\?v=|embed/|shorts/|v/)([\w-]{11})~i',
-        ];
-
-        $videoId = null;
-        foreach ($patterns as $pattern) {
-            if (preg_match($pattern, $rawUrl, $matches) === 1 && isset($matches[1])) {
-                $videoId = $matches[1];
-                break;
-            }
-        }
-
-        if ($videoId === null) {
-            return null;
-        }
-
-        $base = sprintf('https://www.youtube.com/embed/%s', $videoId);
-        $params = http_build_query([
-            'autoplay' => 1,
-            'mute' => 1,
-            'loop' => 1,
-            'playlist' => $videoId,
-            'controls' => 0,
-            'showinfo' => 0,
-            'rel' => 0,
-            'modestbranding' => 1,
-            'playsinline' => 1,
-        ]);
-
-        return $base . '?' . $params;
     }
 
     private function buildSocialLinks($settings): array

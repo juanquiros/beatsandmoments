@@ -54,7 +54,7 @@
                     <p class="muted">Se usará al compartir la web en redes.</p>
                 </div>
                 <div class="field">
-                    <label for="overlay_image">Imagen de fondo del hero</label>
+                    <label for="overlay_image">Imagen de fondo del hero (el diseño actual no la usa)</label>
                     {% if settings.overlayImagePath %}
                         <div class="preview">
                             <img src="{{ asset(settings.overlayImagePath) }}" alt="Overlay actual">
@@ -64,7 +64,7 @@
                     <p class="muted">Se aplica sobre el encabezado principal.</p>
                 </div>
                 <div class="field">
-                    <label for="hero_video_url">Video de fondo (YouTube)</label>
+                    <label for="hero_video_url">Video de fondo (el diseño actual usa uno propio)</label>
                     <input type="url" id="hero_video_url" name="hero_video_url" value="{{ settings.heroVideoUrl }}" placeholder="https://www.youtube.com/watch?v=...">
                     <p class="muted">Opcional. Si se indica, el hero usará el video en autoplay y sin interacción; se recomienda una URL de YouTube.</p>
                 </div>
@@ -93,7 +93,7 @@
                     <input type="url" id="x_url" name="x_url" value="{{ settings.xUrl }}" placeholder="https://twitter.com/tu_usuario">
                 </div>
                 <div class="field">
-                    <label for="logo">Logo (genera el favicon)</label>
+                    <label for="logo">Logo (solo genera el favicon: el diseño actual usa el nombre)</label>
                     {% if settings.logoPath %}
                         <div class="preview">
                             <img src="{{ asset(settings.logoPath) }}" alt="Logo actual">

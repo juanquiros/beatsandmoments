@@ -1,0 +1,39 @@
+{# Marco común de la portada, las páginas legales y la confirmación de contacto #}
+{% extends 'base.html.twig' %}
+
+{% set home = app.current_route == 'app_landing' ? '' : path('app_landing') %}
+{% set waBase = settings.whatsappNumber ? 'https://wa.me/' ~ settings.whatsappNumber : null %}
+{% set waUrl = waBase ? waBase ~ (settings.whatsappMessage ? '?text=' ~ settings.whatsappMessage|url_encode : '') : null %}
+{% set site = constant('SITE', landing) %}
+
+{% block fonts %}<link rel="preload" href="{{ asset('landing/media/league-spartan.woff2') }}" as="font" type="font/woff2" crossorigin>{% endblock %}
+
+{% block stylesheets %}
+    <meta name="theme-color" content="#000000">
+    <link rel="stylesheet" href="{{ asset('landing/landing.css') }}">
+{% endblock %}
+
+{% block importmap %}{{ importmap('landing') }}{% endblock %}
+
+{% block body %}
+<header class="top" id="top">
+ <div class="w">
+  <a class="logo" href="{{ home }}#inicio" aria-label="{{ constant('BRAND', landing) }}, inicio">{{ constant('BRAND', landing) }}<small>{{ constant('TAGLINE', landing) }}</small></a>
+  <nav id="nav" aria-label="Principal"><a href="{{ home }}#nosotros">Nosotros</a><a href="{{ home }}#eventos">Eventos</a><a href="{{ home }}#servicios">Servicios</a><a href="{{ home }}#videos">Videos</a><a href="{{ home }}#zonas">Zonas</a><a href="{{ home }}#guias">Guías</a><a href="{{ home }}#contacto">Contacto</a></nav>
+  <a class="btn" href="{{ home }}#contacto">Presupuesto</a>
+  <button id="menu" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav"><i></i><i></i></button>
+ </div>
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+<footer><div class="w"><div class="g">
+ <a class="logo" href="{{ home }}#inicio">{{ constant('BRAND', landing) }}<small>{{ constant('TAGLINE', landing) }}</small></a>
+ <div><h3>Servicios</h3><a href="{{ site }}servicios/dj/">DJ para eventos</a><a href="{{ site }}servicios/sonido/">Sonido profesional</a><a href="{{ site }}servicios/iluminacion/">Iluminación</a><a href="{{ site }}servicios/pantallas-led/">Pantallas LED</a><a href="{{ site }}servicios/chispas-frias/">Chispas frías</a><a href="{{ site }}servicios/sonido-para-ceremonias/">Sonido para ceremonias</a></div>
+ <div><h3>Guías</h3><a href="{{ site }}guias/calculadora-de-sonido/">Calculadora de sonido</a><a href="{{ site }}guias/armador-de-cronograma/">Armador de cronograma</a><a href="{{ site }}guias/cuanto-sonido-necesito/">Cuánto sonido necesito</a><a href="{{ site }}guias/rider-tecnico/">Rider técnico</a><a href="{{ site }}guias/glosario/">Glosario</a></div>
+ <div><h3>{{ constant('BRAND', landing) }}</h3><a href="{{ site }}equipo/">Quiénes somos</a><a href="{{ site }}como-trabajamos/">Cómo trabajamos</a><a href="{{ site }}eventos/">Eventos</a><a href="{{ site }}zonas/">Zonas</a><a href="{{ home }}#contacto">Contacto</a><a href="{{ path('app_privacy_policy') }}">Privacidad</a><a href="{{ path('app_terms_of_service') }}">Términos</a></div>
+</div><p class="end">{{ constant('BRAND', landing) }} · Buenos Aires, Argentina</p></div></footer>
+{% if waUrl %}
+<a class="fl wa" id="fl" href="{{ waUrl }}" aria-label="Escribir por WhatsApp" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 20.5 5 16.2A8.6 8.6 0 1 1 8.2 19.2Z"/><path d="M9 8.2c-.6 3.4 3.3 7.2 6.7 6.7l.5-1.8-2-.9-1 .9c-1-.4-1.9-1.3-2.3-2.3l.9-1-.9-2z" fill="currentColor" stroke="none"/></svg></a>
+{% endif %}
+{% endblock %}

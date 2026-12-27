@@ -3,6 +3,8 @@
 namespace App\Tests;
 
 use App\Entity\ContactMessage;
+use App\Entity\EventHighlight;
+use App\Entity\ServiceItem;
 use App\Entity\Testimonial;
 use App\Entity\User;
 use App\Entity\Visit;
@@ -14,6 +16,7 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
+use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
@@ -79,7 +82,7 @@ class SiteTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorCount(1, 'h1');
         self::assertSelectorNotExists('#testimonios');
-        self::assertSelectorNotExists('a.whatsapp');
+        self::assertSelectorNotExists('a.wa');
         self::assertSame(0, $this->em->getRepository(Testimonial::class)->count());
     }
 
@@ -267,6 +270,53 @@ class SiteTest extends WebTestCase
         $this->client->request('GET', '/');
         self::assertResponseIsSuccessful();
         self::assertStringContainsString('/media/cache/', (string) $this->client->getResponse()->getContent());
+    }
+
+    public function testLandingShowsLoadedContent(): void
+    {
+        $command = (new Application(static::$kernel))->find('app:load-landing-content');
+        (new CommandTester($command))->execute([], ['interactive' => false]);
+        foreach ($this->em->getRepository(ServiceItem::class)->findAll() as $service) {
+            $this->uploads[] = $service->getImagePath();
+            self::assertFileExists(dirname(__DIR__) . '/public' . $service->getImagePath());
+        }
+
+        $this->client->request('GET', '/');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorCount(4, '.cards a img');
+        self::assertSelectorCount(6, '.big a');
+        self::assertSelectorCount(26, '.tags a');
+        self::assertSelectorCount(34, '#tipo option');
+        self::assertSelectorCount(2, 'video');
+        self::assertSelectorExists('a.wa[href^="https://wa.me/5491165844805?text="]');
+        self::assertSelectorTextContains('.dat', '11 6584-4805');
+        self::assertSelectorTextContains('.dat', '@beatsdjs.ar');
+    }
+
+    public function testServicesAndEventsAreEditable(): void
+    {
+        $this->client->loginUser($this->createAdmin());
+        $post = fn (string $page, array $data, array $files = []) => $this->client->request('POST', '/admin/contenido/' . $page, $data + ['_csrf_token' => 'csrf-token'], $files, ['HTTP_ORIGIN' => self::ORIGIN]);
+
+        $post('servicios', ['action' => 'add_service', 'service_title' => 'Humo', 'service_description' => 'x', 'service_url' => 'javascript:alert(1)']);
+        self::assertSame(0, $this->em->getRepository(ServiceItem::class)->count());
+
+        $photo = new UploadedFile($this->tempFile($this->png(30, 40)), 'a.png', null, null, true);
+        $post('servicios', ['action' => 'add_service', 'service_title' => 'Humo', 'service_description' => 'x', 'service_url' => 'https://example.com/'], ['service_image' => $photo]);
+        $this->em->clear();
+        $service = $this->em->getRepository(ServiceItem::class)->findOneBy([]);
+        $this->uploads[] = $path = $service->getImagePath();
+        self::assertNotNull($path);
+
+        $post('servicios', ['action' => 'edit_service', 'service_id' => $service->getId(), 'service_title' => 'Humo bajo', 'service_description' => 'x', 'service_url' => '']);
+        $this->em->clear();
+        $service = $this->em->getRepository(ServiceItem::class)->findOneBy([]);
+        self::assertSame(['Humo bajo', $path, null], [$service->getTitle(), $service->getImagePath(), $service->getUrl()]);
+
+        $post('eventos', ['action' => 'add_event', 'event_name' => 'Peñas', 'event_detail' => '', 'event_url' => '']);
+        self::assertSame(1, $this->em->getRepository(EventHighlight::class)->count());
+        $this->client->request('GET', '/');
+        self::assertSelectorTextSame('.tags a', 'Peñas');
     }
 
     public function testSettingsRejectUnsafeLinks(): void

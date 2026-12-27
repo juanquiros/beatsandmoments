@@ -1,5 +1,7 @@
 twig:
     file_name_pattern: '*.twig'
+    globals:
+        landing: '@App\Service\LandingContent'
 
 when@test:
     twig:

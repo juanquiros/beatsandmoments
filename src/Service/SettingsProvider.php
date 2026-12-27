@@ -20,10 +20,10 @@ class SettingsProvider
 
         if (! $settings instanceof SiteSettings) {
             $settings = (new SiteSettings())
-                ->setTitle('Beats and Moments | DJ y sonido para eventos')
-                ->setMetaDescription('Beats and Moments ofrece DJ sets, sonido profesional e iluminación para eventos en Buenos Aires.')
-                ->setWhatsappMessage('Hola! Quisiera más info sobre Beats and Moments.')
-                ->setInstagramUrl('https://www.instagram.com/beatsandmoments.ar/');
+                ->setTitle('DJ para fiestas y eventos en Buenos Aires | Beats DJs')
+                ->setMetaDescription('DJ, sonido y luces de un solo equipo. CABA y Zona Norte.')
+                ->setWhatsappMessage('Hola Beats! Quiero pedir un presupuesto para mi evento.')
+                ->setInstagramUrl('https://www.instagram.com/beatsdjs.ar/');
 
             $this->entityManager->persist($settings);
             $this->entityManager->flush();
