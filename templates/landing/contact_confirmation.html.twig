@@ -1,11 +1,11 @@
 {% extends 'landing/_layout.html.twig' %}
 
-{% block title %}Mensaje enviado | {{ constant('BRAND', landing) }}{% endblock %}
+{% block title %}Mensaje enviado | {{ settings.brand }}{% endblock %}
 
 {% block content %}
 <section class="sec legal"><div class="w">
  <h1>¡Gracias por escribirnos!</h1>
- <p class="lead">Recibimos tu mensaje. Te respondemos en el día, de 9 a 21.</p>
+ <p class="lead">Recibimos tu mensaje. Te respondemos en el día{{ settings.openingHours ? ', ' ~ settings.openingHours }}.</p>
  <div class="go"><a class="btn" href="{{ path('app_landing') }}">Volver al inicio</a>{% if waUrl %}<a class="btn o" href="{{ waUrl }}" target="_blank" rel="noopener">Escribir por WhatsApp</a>{% endif %}</div>
 </div></section>
 {% endblock %}

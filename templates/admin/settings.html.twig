@@ -103,6 +103,26 @@
                     <p class="muted">Al subir un logo se actualizará también el favicon.</p>
                 </div>
                 <div class="field">
+                    <label for="brand">Marca</label>
+                    <input type="text" id="brand" name="brand" maxlength="120" value="{{ settings.brand }}" placeholder="Beats DJs">
+                </div>
+                <div class="field">
+                    <label for="tagline">Bajada de la marca</label>
+                    <input type="text" id="tagline" name="tagline" maxlength="120" value="{{ settings.tagline }}" placeholder="Sonido e Iluminación">
+                </div>
+                <div class="field">
+                    <label for="address">Dirección</label>
+                    <input type="text" id="address" name="address" maxlength="180" value="{{ settings.address }}" placeholder="Arenales 2370">
+                </div>
+                <div class="field">
+                    <label for="neighborhood">Barrio</label>
+                    <input type="text" id="neighborhood" name="neighborhood" maxlength="120" value="{{ settings.neighborhood }}" placeholder="Recoleta">
+                </div>
+                <div class="field">
+                    <label for="opening_hours">Horario</label>
+                    <input type="text" id="opening_hours" name="opening_hours" maxlength="120" value="{{ settings.openingHours }}" placeholder="de 9 a 21">
+                </div>
+                <div class="field">
                     <label for="whatsapp_number">Número de WhatsApp</label>
                     <input type="text" id="whatsapp_number" name="whatsapp_number" value="{{ settings.whatsappNumber }}" placeholder="5491112345678">
                 </div>

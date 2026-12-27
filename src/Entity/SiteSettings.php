@@ -79,6 +79,21 @@ class SiteSettings
     #[ORM\Column(type: 'text', nullable: true)]
     private ?string $termsOfService = null;
 
+    #[ORM\Column(length: 120, nullable: true)]
+    private ?string $brand = null;
+
+    #[ORM\Column(length: 120, nullable: true)]
+    private ?string $tagline = null;
+
+    #[ORM\Column(length: 180, nullable: true)]
+    private ?string $address = null;
+
+    #[ORM\Column(length: 120, nullable: true)]
+    private ?string $neighborhood = null;
+
+    #[ORM\Column(length: 120, nullable: true)]
+    private ?string $openingHours = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -344,6 +359,66 @@ class SiteSettings
     public function setTermsOfService(?string $termsOfService): self
     {
         $this->termsOfService = $termsOfService;
+
+        return $this;
+    }
+
+    public function getBrand(): string
+    {
+        return $this->brand ?? 'Beats and Moments';
+    }
+
+    public function setBrand(?string $brand): self
+    {
+        $this->brand = $brand;
+
+        return $this;
+    }
+
+    public function getTagline(): ?string
+    {
+        return $this->tagline;
+    }
+
+    public function setTagline(?string $tagline): self
+    {
+        $this->tagline = $tagline;
+
+        return $this;
+    }
+
+    public function getAddress(): ?string
+    {
+        return $this->address;
+    }
+
+    public function setAddress(?string $address): self
+    {
+        $this->address = $address;
+
+        return $this;
+    }
+
+    public function getNeighborhood(): ?string
+    {
+        return $this->neighborhood;
+    }
+
+    public function setNeighborhood(?string $neighborhood): self
+    {
+        $this->neighborhood = $neighborhood;
+
+        return $this;
+    }
+
+    public function getOpeningHours(): ?string
+    {
+        return $this->openingHours;
+    }
+
+    public function setOpeningHours(?string $openingHours): self
+    {
+        $this->openingHours = $openingHours;
 
         return $this;
     }

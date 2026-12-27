@@ -78,6 +78,10 @@ class AdminController extends AbstractController
             $xUrl = trim((string) $request->request->get('x_url'));
             $privacyPolicy = trim((string) $request->request->get('privacy_policy'));
             $termsOfService = trim((string) $request->request->get('terms_of_service'));
+            foreach (['Brand' => 120, 'Tagline' => 120, 'Address' => 180, 'Neighborhood' => 120, 'OpeningHours' => 120] as $field => $length) {
+                $value = trim((string) $request->request->get(strtolower(preg_replace('/(?<!^)[A-Z]/', '_$0', $field))));
+                $settings->{'set' . $field}($value !== '' ? mb_substr($value, 0, $length) : null);
+            }
             $settings
                 ->setTitle($title !== '' ? $title : null)
                 ->setMetaDescription($metaDescription !== '' ? $metaDescription : null)

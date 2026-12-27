@@ -2,7 +2,7 @@
 
 {% block javascripts %}
     {{ parent() }}
-    <script type="application/ld+json">{{ landing.jsonLd(url('app_landing'), settings.whatsappNumber, settings.instagramUrl)|raw }}</script>
+    <script type="application/ld+json">{{ landing.jsonLd(url('app_landing'), settings)|raw }}</script>
     {% if recaptchaSiteKey %}<script src="https://www.google.com/recaptcha/api.js" async defer></script>{% endif %}
 {% endblock %}
 
@@ -25,8 +25,8 @@
 <div class="at" id="nosotros"></div>
 <section class="sec us"><div class="w">
  <h2 class="r">Cargamos, cableamos, probamos y ponemos música</h2>
- <div class="t r"><p>En muchas fiestas el DJ es de una empresa, el sonido de otra y las luces de un tercero. Nadie coordina, y cada problema es culpa del otro.</p><p>{{ constant('BRAND', landing) }} existe para que eso no te pase: una sola cabeza pensando el evento, una sola cabina y un solo responsable. Nos quedamos hasta que se apaga la última luz.</p><p><a class="more" href="{{ site }}equipo/">Quiénes somos</a></p></div>
- <ul class="facts"><li class="r">Respuesta en el día, de 9 a 21</li><li class="r">Prueba de sonido antes de que entre la gente</li><li class="r">Equipos de respaldo en cabina</li><li class="r">CABA y Zona Norte</li></ul>
+ <div class="t r"><p>En muchas fiestas el DJ es de una empresa, el sonido de otra y las luces de un tercero. Nadie coordina, y cada problema es culpa del otro.</p><p>{{ settings.brand }} existe para que eso no te pase: una sola cabeza pensando el evento, una sola cabina y un solo responsable. Nos quedamos hasta que se apaga la última luz.</p><p><a class="more" href="{{ site }}equipo/">Quiénes somos</a></p></div>
+ <ul class="facts"><li class="r">Respuesta en el día{{ settings.openingHours ? ', ' ~ settings.openingHours }}</li><li class="r">Prueba de sonido antes de que entre la gente</li><li class="r">Equipos de respaldo en cabina</li><li class="r">CABA y Zona Norte</li></ul>
 </div></section>
 
 <div class="at" id="eventos"></div>
@@ -67,7 +67,7 @@
   <li class="r"><b>1</b><div><h3>Nos escribís</h3><p>Fecha, zona o salón y cantidad aproximada de invitados.</p></div></li>
   <li class="r"><b>2</b><div><h3>Presupuesto en el día</h3><p>Detallado: qué incluye, cuántas horas y qué pasa con la hora extra.</p></div></li>
   <li class="r"><b>3</b><div><h3>Señás y la fecha es tuya</h3><p>No trabajamos con dobles reservas.</p></div></li>
-  <li class="r"><b>4</b><div><h3>Reunión previa</h3><p>En {{ constant('ADDRESS', landing) }} o por videollamada, para definir música, momentos y rider técnico.</p></div></li>
+  <li class="r"><b>4</b><div><h3>Reunión previa</h3><p>{{ settings.address ? 'En ' ~ settings.address : 'En persona' }} o por videollamada, para definir música, momentos y rider técnico.</p></div></li>
   <li class="r"><b>5</b><div><h3>La fiesta</h3><p>Llegamos antes, armamos y probamos el sonido antes de que entre la gente.</p></div></li>
  </ol><p><a class="more" href="{{ site }}como-trabajamos/">Cómo trabajamos, en detalle</a></p></div>
 </div></section>
@@ -92,7 +92,7 @@
 
 <div class="at" id="zonas"></div>
 <section class="sec zo"><div class="w">
- <h2 class="r">Salimos de {{ constant('NEIGHBORHOOD', landing) }} y llegamos a toda Zona Norte</h2>
+ <h2 class="r">{{ settings.neighborhood ? 'Salimos de ' ~ settings.neighborhood ~ ' y llegamos' : 'Trabajamos en CABA y llegamos' }} a toda Zona Norte</h2>
  <p class="lead r">Con equipos y logística propios. Si tu evento queda un poco más lejos, consultanos igual: muchas veces se puede.</p>
  <div class="g">
   {% for name, zone in constant('ZONES', landing) %}
@@ -114,12 +114,12 @@
 </div></section>
 
 <div class="at" id="preguntas"></div>
-<section class="sec fq"><div class="w"><h2 class="r">Lo que todos preguntan</h2><div>{% for item in landing.faq(settings.whatsappNumber) %}<details class="r"><summary>{{ item[0] }}</summary><p>{{ item[1] }}</p></details>{% endfor %}</div></div></section>
+<section class="sec fq"><div class="w"><h2 class="r">Lo que todos preguntan</h2><div>{% for item in landing.faq(settings) %}<details class="r"><summary>{{ item[0] }}</summary><p>{{ item[1] }}</p></details>{% endfor %}</div></div></section>
 
 <div class="at" id="contacto"></div>
 <section class="sec co"><div class="w">
  <div><h2 class="r">¿Armamos tu fiesta?</h2><p class="lead r">Con estos datos te pasamos un presupuesto detallado en el día, sin compromiso.</p>
- <ul class="dat r">{% if settings.whatsappNumber %}<li>WhatsApp y teléfono: <a href="tel:+{{ settings.whatsappNumber }}">{{ landing.phone(settings.whatsappNumber) }}</a></li>{% endif %}<li>{{ constant('HOURS', landing) }}</li><li><a href="https://www.google.com/maps/search/?api=1&amp;query={{ (constant('ADDRESS', landing) ~ ' CABA')|url_encode }}" target="_blank" rel="noopener">{{ constant('ADDRESS', landing) }}, {{ constant('NEIGHBORHOOD', landing) }}, CABA</a></li>
+ <ul class="dat r">{% if settings.whatsappNumber %}<li>WhatsApp y teléfono: <a href="tel:+{{ settings.whatsappNumber }}">{{ landing.phone(settings.whatsappNumber) }}</a></li>{% endif %}{% if settings.openingHours %}<li>Todos los días, {{ settings.openingHours }}</li>{% endif %}{% if settings.address %}<li><a href="https://www.google.com/maps/search/?api=1&amp;query={{ (settings.address ~ ' CABA')|url_encode }}" target="_blank" rel="noopener">{{ [settings.address, settings.neighborhood, 'CABA']|filter(v => v)|join(', ') }}</a></li>{% endif %}
  {% for social in socialLinks %}<li><a href="{{ social.url }}" target="_blank" rel="noopener">{{ social.type == 'instagram' ? landing.handle(social.url) : social.label }}</a></li>{% endfor %}</ul></div>
  <div class="r">
  {% if waBase %}

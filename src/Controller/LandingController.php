@@ -5,7 +5,6 @@ namespace App\Controller;
 use App\Entity\ContactMessage;
 use App\Entity\Visit;
 use App\Service\ContentProvider;
-use App\Service\LandingContent;
 use App\Service\SettingsProvider;
 use DateTimeImmutable;
 use Psr\Log\LoggerInterface;
@@ -127,7 +126,7 @@ class LandingController extends AbstractController
                             ->from($fromAddress)
                             ->to($recipient)
                             ->replyTo($contactMessage->getEmail())
-                            ->subject('Nuevo mensaje de contacto - ' . LandingContent::BRAND)
+                            ->subject('Nuevo mensaje de contacto - ' . $settings->getBrand())
                             ->html(<<<HTML
                                 <p><strong>Nombre:</strong> {$safeName}</p>
                                 <p><strong>Correo:</strong> {$safeEmail}</p>

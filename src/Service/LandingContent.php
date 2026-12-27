@@ -2,17 +2,13 @@
 
 namespace App\Service;
 
+use App\Entity\SiteSettings;
+
 /**
- * Textos fijos de la portada. Servicios, eventos, WhatsApp e Instagram se editan desde el panel.
+ * Textos fijos de la portada. Marca, contacto, servicios y eventos se editan desde el panel.
  */
 class LandingContent
 {
-    public const BRAND = 'Beats DJs';
-    public const TAGLINE = 'Sonido e Iluminación';
-    public const ADDRESS = 'Arenales 2370';
-    public const NEIGHBORHOOD = 'Recoleta';
-    public const HOURS = 'Todos los días, de 9 a 21';
-
     /** Las páginas internas (servicios, eventos, zonas y guías) siguen en el sitio original del cliente. */
     public const SITE = 'https://sonidoeiluminacion.com.ar/';
 
@@ -74,11 +70,13 @@ class LandingContent
     ];
 
     /** @return list<array{string, string}> */
-    public function faq(?string $whatsappNumber): array
+    public function faq(SiteSettings $settings): array
     {
+        $whatsappNumber = $settings->getWhatsappNumber();
+
         return array_map(fn (array $item): array => [$item[0], strtr($item[1], [
             'al %telefono%' => $whatsappNumber ? 'al ' . $this->phone($whatsappNumber) : 'desde el formulario',
-            '%direccion%' => self::ADDRESS,
+            'Salimos desde %direccion%, en Capital, con' => $settings->getAddress() ? 'Salimos desde ' . $settings->getAddress() . ', en Capital, con' : 'Vamos con',
         ])], self::FAQ);
     }
 
@@ -97,20 +95,25 @@ class LandingContent
     }
 
     /** Datos estructurados para buscadores. */
-    public function jsonLd(string $url, ?string $whatsappNumber, ?string $instagramUrl): string
+    public function jsonLd(string $url, SiteSettings $settings): string
     {
+        $whatsappNumber = $settings->getWhatsappNumber();
+        $instagramUrl = $settings->getInstagramUrl();
         $business = [
             '@type' => ['EntertainmentBusiness', 'Organization'],
             '@id' => $url . '#organization',
-            'name' => self::BRAND,
+            'name' => $settings->getBrand(),
             'url' => $url,
             'description' => 'DJ, sonido profesional, iluminación y técnica para eventos en CABA y la Zona Norte del Gran Buenos Aires.',
-            'address' => ['@type' => 'PostalAddress', 'streetAddress' => self::ADDRESS, 'addressLocality' => 'Ciudad Autónoma de Buenos Aires', 'addressRegion' => 'CABA', 'postalCode' => '1124', 'addressCountry' => 'AR'],
-            'geo' => ['@type' => 'GeoCoordinates', 'latitude' => -34.5951, 'longitude' => -58.404],
-            'openingHoursSpecification' => ['@type' => 'OpeningHoursSpecification', 'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], 'opens' => '09:00', 'closes' => '21:00'],
             'priceRange' => '$$',
             'areaServed' => ['Ciudad Autónoma de Buenos Aires', 'Zona Norte del Gran Buenos Aires'],
         ];
+        if ($settings->getAddress()) {
+            $business['address'] = ['@type' => 'PostalAddress', 'streetAddress' => $settings->getAddress(), 'addressLocality' => 'Ciudad Autónoma de Buenos Aires', 'addressRegion' => 'CABA', 'addressCountry' => 'AR'];
+        }
+        if (preg_match('/^de (\d{1,2}) a (\d{1,2})$/', (string) $settings->getOpeningHours(), $hours)) {
+            $business['openingHoursSpecification'] = ['@type' => 'OpeningHoursSpecification', 'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], 'opens' => sprintf('%02d:00', $hours[1]), 'closes' => sprintf('%02d:00', $hours[2])];
+        }
         if ($whatsappNumber) {
             $business['telephone'] = '+' . preg_replace('/\D/', '', $whatsappNumber);
         }
@@ -122,7 +125,7 @@ class LandingContent
             '@type' => 'Question',
             'name' => $item[0],
             'acceptedAnswer' => ['@type' => 'Answer', 'text' => $item[1]],
-        ], $this->faq($whatsappNumber));
+        ], $this->faq($settings));
 
         return json_encode(
             ['@context' => 'https://schema.org', '@graph' => [$business, ['@type' => 'FAQPage', '@id' => $url . '#faq', 'mainEntity' => $questions]]],

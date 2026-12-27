@@ -81,7 +81,7 @@ class LoadLandingContentCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
-        $io->warning('Se borran los servicios y eventos cargados y se cambian título, descripción, WhatsApp, Instagram, favicon e imagen para compartir.');
+        $io->warning('Se borran los servicios y eventos cargados y se cambian marca, dirección, horario, título, descripción, WhatsApp, Instagram, favicon e imagen para compartir.');
         if (!$io->confirm('¿Continuar?', !$input->isInteractive())) {
             return Command::FAILURE;
         }
@@ -107,6 +107,11 @@ class LoadLandingContentCommand extends Command
             }
 
             $this->settingsProvider->getSettings()
+                ->setBrand('Beats DJs')
+                ->setTagline('Sonido e Iluminación')
+                ->setAddress('Arenales 2370')
+                ->setNeighborhood('Recoleta')
+                ->setOpeningHours('de 9 a 21')
                 ->setTitle('DJ para fiestas y eventos en Buenos Aires | Beats DJs')
                 ->setMetaDescription('DJ para fiestas y eventos en Buenos Aires, con sonido profesional, iluminación y efectos de un solo equipo. CABA y Zona Norte. Presupuesto por WhatsApp en el día.')
                 ->setWhatsappNumber('5491165844805')

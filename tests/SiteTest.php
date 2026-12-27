@@ -289,8 +289,17 @@ class SiteTest extends WebTestCase
         self::assertSelectorCount(34, '#tipo option');
         self::assertSelectorCount(2, 'video');
         self::assertSelectorExists('a.wa[href^="https://wa.me/5491165844805?text="]');
+        self::assertSelectorTextContains('.logo', 'Beats DJs');
         self::assertSelectorTextContains('.dat', '11 6584-4805');
         self::assertSelectorTextContains('.dat', '@beatsdjs.ar');
+    }
+
+    public function testLandingWorksWithoutBrandData(): void
+    {
+        $this->client->request('GET', '/');
+        self::assertSelectorTextContains('.logo', 'Beats and Moments');
+        self::assertStringNotContainsString('Arenales', $this->client->getResponse()->getContent());
+        self::assertStringNotContainsString('%direccion%', $this->client->getResponse()->getContent());
     }
 
     public function testServicesAndEventsAreEditable(): void
