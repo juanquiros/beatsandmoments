@@ -25,7 +25,7 @@
 <div class="at" id="nosotros"></div>
 <section class="sec us"><div class="w">
  <h2 class="r">Cargamos, cableamos, probamos y ponemos música</h2>
- <div class="t r"><p>En muchas fiestas el DJ es de una empresa, el sonido de otra y las luces de un tercero. Nadie coordina, y cada problema es culpa del otro.</p><p>{{ settings.brand }} existe para que eso no te pase: una sola cabeza pensando el evento, una sola cabina y un solo responsable. Nos quedamos hasta que se apaga la última luz.</p><p><a class="more" href="{{ site }}equipo/">Quiénes somos</a></p></div>
+ <div class="t r"><p>En muchas fiestas el DJ es de una empresa, el sonido de otra y las luces de un tercero. Nadie coordina, y cada problema es culpa del otro.</p><p>{{ settings.brand }} existe para que eso no te pase: una sola cabeza pensando el evento, una sola cabina y un solo responsable. Nos quedamos hasta que se apaga la última luz.</p></div>
  <ul class="facts"><li class="r">Respuesta en el día{{ settings.openingHours ? ', ' ~ settings.openingHours }}</li><li class="r">Prueba de sonido antes de que entre la gente</li><li class="r">Equipos de respaldo en cabina</li><li class="r">CABA y Zona Norte</li></ul>
 </div></section>
 
@@ -55,7 +55,7 @@
   <a class="r" href="{{ service.url ?? '#contacto' }}"><div class="im">{% if service.imagePath %}<img src="{{ asset(service.imagePath) }}" alt="" loading="lazy">{% endif %}</div><h3>{{ service.title }}</h3><p>{{ service.description }}</p></a>
   {% endfor %}
  </div>
- <div class="note r"><p>¿Ya tenés DJ? Llevamos sonido e iluminación con técnico incluido.</p><a class="btn" href="{{ site }}servicios/">Ver todos los servicios</a></div>
+ <div class="note r"><p>¿Ya tenés DJ? Llevamos sonido e iluminación con técnico incluido.</p><a class="btn" href="#contacto">Pedir presupuesto</a></div>
 </div></section>
 {% endif %}
 
@@ -69,7 +69,7 @@
   <li class="r"><b>3</b><div><h3>Señás y la fecha es tuya</h3><p>No trabajamos con dobles reservas.</p></div></li>
   <li class="r"><b>4</b><div><h3>Reunión previa</h3><p>{{ settings.address ? 'En ' ~ settings.address : 'En persona' }} o por videollamada, para definir música, momentos y rider técnico.</p></div></li>
   <li class="r"><b>5</b><div><h3>La fiesta</h3><p>Llegamos antes, armamos y probamos el sonido antes de que entre la gente.</p></div></li>
- </ol><p><a class="more" href="{{ site }}como-trabajamos/">Cómo trabajamos, en detalle</a></p></div>
+ </ol></div>
 </div></section>
 
 <div class="at" id="videos"></div>
@@ -95,22 +95,10 @@
  <h2 class="r">{{ settings.neighborhood ? 'Salimos de ' ~ settings.neighborhood ~ ' y llegamos' : 'Trabajamos en CABA y llegamos' }} a toda Zona Norte</h2>
  <p class="lead r">Con equipos y logística propios. Si tu evento queda un poco más lejos, consultanos igual: muchas veces se puede.</p>
  <div class="g">
-  {% for name, zone in constant('ZONES', landing) %}
-  <div class="r"><h3><a href="{{ site ~ zone[0] }}">{{ name }}</a></h3><div class="zl">{% for place in zone[1] %}<a href="{{ site ~ zone[0] ~ place[0] }}/">{{ place[1] }}</a>{% endfor %}</div></div>
+  {% for name, places in constant('ZONES', landing) %}
+  <div class="r"><h3>{{ name }}</h3><ul class="zl">{% for place in places %}<li>{{ place }}</li>{% endfor %}</ul></div>
   {% endfor %}
  </div>
-</div></section>
-
-<div class="at" id="guias"></div>
-<section class="sec gu"><div class="w">
- <h2 class="r">Decidí con datos, no con verso</h2>
- <p class="lead r">Antes de señar con nadie, nosotros incluidos, conviene entender qué estás contratando.</p>
- <div class="tools">
-  <a class="r" href="{{ site }}guias/calculadora-de-sonido/"><h3>Calculadora de sonido</h3><p>Ponés invitados, lugar y tipo de fiesta, y te dice cuántos watts, qué cajas y qué toma pedirle al salón.</p><b>Calcular el sonido</b></a>
-  <a class="r" href="{{ site }}guias/armador-de-cronograma/"><h3>Armador de cronograma</h3><p>Elegís horario y momentos, y te devuelve la noche ordenada: recepción, cena, vals, tandas y cierre.</p><b>Armar el cronograma</b></a>
- </div>
- <div class="gl">{% for guide in constant('GUIDES', landing) %}<a class="r" href="{{ site }}guias/{{ guide[0] }}/"><b>{{ guide[1] }}</b>{{ guide[2] }}</a>{% endfor %}</div>
- <a class="more" href="{{ site }}guias/">Ver todas las guías</a>
 </div></section>
 
 <div class="at" id="preguntas"></div>

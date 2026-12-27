@@ -9,45 +9,34 @@ use App\Entity\SiteSettings;
  */
 class LandingContent
 {
-    /** Las páginas internas (servicios, eventos, zonas y guías) siguen en el sitio original del cliente. */
-    public const SITE = 'https://sonidoeiluminacion.com.ar/';
-
-    /** Página, título y descripción */
-    public const GUIDES = [
-        ['cuanto-cuesta-un-dj', 'Cómo presupuestar un DJ', 'Qué exigir en una propuesta y cómo comparar sin costos ocultos.'],
-        ['como-elegir-dj', 'Cómo elegir un DJ', 'Las preguntas que tenés que hacer antes de señar.'],
-        ['musica-para-fiestas', 'La música de una fiesta', 'Recepción, tandas, ganchos y cierre: la curva de la noche.'],
-        ['iluminacion-para-fiestas', 'Luces para fiestas', 'Qué tipo de luz hace qué, y cuál te conviene.'],
-    ];
-
     public const ZONES = [
-        'CABA' => ['zonas/caba/', [
-            ['palermo', 'Palermo'],
-            ['belgrano', 'Belgrano'],
-            ['recoleta', 'Recoleta'],
-            ['caballito', 'Caballito'],
-            ['nunez', 'Núñez'],
-            ['villa-urquiza', 'Villa Urquiza'],
-            ['puerto-madero', 'Puerto Madero'],
-            ['san-telmo', 'San Telmo'],
-            ['villa-devoto', 'Villa Devoto'],
-            ['saavedra', 'Saavedra'],
-            ['colegiales', 'Colegiales'],
-            ['almagro', 'Almagro'],
-            ['villa-crespo', 'Villa Crespo'],
-            ['flores', 'Flores'],
-        ]],
-        'Zona Norte' => ['zonas/zona-norte/', [
-            ['vicente-lopez', 'Vicente López'],
-            ['san-isidro', 'San Isidro'],
-            ['tigre', 'Tigre y Nordelta'],
-            ['pilar', 'Pilar'],
-            ['escobar', 'Escobar'],
-            ['bella-vista', 'Bella Vista'],
-            ['san-fernando', 'San Fernando'],
-            ['san-miguel', 'San Miguel y Muñiz'],
-            ['malvinas-argentinas', 'Malvinas Argentinas'],
-        ]],
+        'CABA' => [
+            'Palermo',
+            'Belgrano',
+            'Recoleta',
+            'Caballito',
+            'Núñez',
+            'Villa Urquiza',
+            'Puerto Madero',
+            'San Telmo',
+            'Villa Devoto',
+            'Saavedra',
+            'Colegiales',
+            'Almagro',
+            'Villa Crespo',
+            'Flores',
+        ],
+        'Zona Norte' => [
+            'Vicente López',
+            'San Isidro',
+            'Tigre y Nordelta',
+            'Pilar',
+            'Escobar',
+            'Bella Vista',
+            'San Fernando',
+            'San Miguel y Muñiz',
+            'Malvinas Argentinas',
+        ],
     ];
 
     /** Publicación de Instagram, imagen y texto */

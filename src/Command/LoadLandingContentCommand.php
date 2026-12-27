@@ -4,7 +4,6 @@ namespace App\Command;
 
 use App\Entity\EventHighlight;
 use App\Entity\ServiceItem;
-use App\Service\LandingContent;
 use App\Service\SettingsProvider;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -21,6 +20,9 @@ use Symfony\Component\Filesystem\Filesystem;
 #[AsCommand(name: 'app:load-landing-content', description: 'Reemplaza servicios, eventos y datos de contacto por los de Beats DJs')]
 class LoadLandingContentCommand extends Command
 {
+    /** Sitio de Beats DJs: los servicios y eventos que carga este comando enlazan a sus páginas */
+    private const SITE = 'https://sonidoeiluminacion.com.ar/';
+
     /** Título, descripción, foto y página */
     private const SERVICES = [
         ['DJ para eventos', 'Lectura de pista y música a medida. Se arma con vos antes y se ajusta en vivo.', 'dj.jpg', 'servicios/dj/'],
@@ -97,13 +99,13 @@ class LoadLandingContentCommand extends Command
                 $filesystem->copy($this->projectDir . '/assets/landing/servicios/' . $photo, $this->projectDir . '/public' . $path);
                 $this->entityManager->persist((new ServiceItem())
                     ->setTitle($title)->setDescription($description)->setImagePath($path)
-                    ->setUrl(LandingContent::SITE . $page)->setPosition($position));
+                    ->setUrl(self::SITE . $page)->setPosition($position));
             }
 
             foreach ([...self::EVENTS, ...self::MORE_EVENTS] as $position => $event) {
                 $this->entityManager->persist((new EventHighlight())
                     ->setName($event[1])->setDetail($event[2] ?? '')
-                    ->setUrl(LandingContent::SITE . 'eventos/' . $event[0] . '/')->setPosition($position));
+                    ->setUrl(self::SITE . 'eventos/' . $event[0] . '/')->setPosition($position));
             }
 
             $this->settingsProvider->getSettings()

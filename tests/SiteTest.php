@@ -298,6 +298,7 @@ class SiteTest extends WebTestCase
     {
         $this->client->request('GET', '/');
         self::assertSelectorTextContains('.logo', 'Beats and Moments');
+        self::assertStringNotContainsString('sonidoeiluminacion.com.ar', $this->client->getResponse()->getContent());
         self::assertStringNotContainsString('Arenales', $this->client->getResponse()->getContent());
         self::assertStringNotContainsString('%direccion%', $this->client->getResponse()->getContent());
     }
