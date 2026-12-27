@@ -180,6 +180,13 @@ class SiteTest extends WebTestCase
         self::assertResponseIsSuccessful();
     }
 
+    public function testLoginErrorIsInSpanish(): void
+    {
+        $this->login('incorrecta');
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.flash-error', 'Credenciales');
+    }
+
     #[DataProvider('adminPages')]
     public function testAdminPagesNeedLoginAndRender(string $path): void
     {

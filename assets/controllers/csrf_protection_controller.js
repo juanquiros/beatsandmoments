@@ -77,5 +77,6 @@ export function removeCsrfToken (formElement) {
     }
 }
 
-/* stimulusFetch: 'lazy' */
+// Sin carga diferida: si un formulario se envía sin este script después de otro que sí lo usó,
+// Symfony lo rechaza (por ejemplo, al ingresar de nuevo tras cerrar sesión).
 export default 'csrf-protection-controller';
